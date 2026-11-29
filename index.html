@@ -2,1019 +2,1092 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>Workout Tracker</title>
 <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0D1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-
-/* ── DARK THEME (default) ── */
-:root,[data-theme="dark"]{
-  --bg:#0D1117;--bg2:#161B24;--bg3:#1E2535;--bg4:#252E40;
-  --border:#2A3347;--border2:#374260;
-  --text:#E8EAF0;--text2:#8892A4;--text3:#50596A;
-  --shadow:0 2px 8px rgba(0,0,0,.4);
-  --blue:#3B8BEB;--blueDim:#1A3A5C;--blueDimBorder:#2A4A7C;
-  --amber:#F0A020;--amberDim:#2A1E04;--amberDimBorder:#5A3A10;
-  --green:#2ECC71;
-  --push:#E05030;--pushBg:#2A1208;
-  --pull:#1A9E75;--pullBg:#071F17;
-  --expl:#E0A020;--explBg:#2A1E04;
-  --func:#3B8BEB;--funcBg:#0A1A2E;
-  --theme-icon:"🌙";
+/* ═══════ TOKENS ═══════ */
+:root {
+  --bg:       #0D1117;
+  --surface:  #161B22;
+  --card:     #1C2128;
+  --border:   #30363D;
+  --muted:    #8B949E;
+  --text:     #E6EDF3;
+  --accent:   #58A6FF;
+  --push:     #F78166;
+  --pull:     #56D364;
+  --neutral:  #D2A8FF;
+  --success:  #3FB950;
+  --warn:     #D29922;
+  --radius:   12px;
+  --header-h: 56px;
+  --nav-h:    60px;
 }
-
-/* ── LIGHT THEME ── */
 [data-theme="light"]{
-  --bg:#F0F3F8;--bg2:#FFFFFF;--bg3:#E8ECF4;--bg4:#DDE3EE;
-  --border:#C8D0DF;--border2:#A8B4C8;
-  --text:#1A2233;--text2:#546078;--text3:#8A97AA;
-  --shadow:0 2px 8px rgba(0,0,0,.10);
-  --blue:#1A6DD9;--blueDim:#DDEAFF;--blueDimBorder:#A8C4EE;
-  --amber:#B87000;--amberDim:#FFF3D6;--amberDimBorder:#E8C060;
-  --green:#1A9E50;
-  --push:#C0392B;--pushBg:#FDECEA;
-  --pull:#0E7A5A;--pullBg:#E0F5EE;
-  --expl:#B87000;--explBg:#FFF3D6;
-  --func:#1A6DD9;--funcBg:#DDEAFF;
-  --theme-icon:"☀️";
+  --bg:      #F6F8FA;
+  --surface: #FFFFFF;
+  --card:    #F0F2F4;
+  --border:  #D0D7DE;
+  --muted:   #57606A;
+  --text:    #1F2328;
+  --accent:  #0969DA;
+  --push:    #CF222E;
+  --pull:    #1A7F37;
+  --neutral: #8250DF;
 }
 
-html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overscroll-behavior:none;font-size:16px;transition:background .2s,color .2s}
-:root{
-  --r:12px;--r-sm:8px;
-  --safe-top:env(safe-area-inset-top,0px);
-  --safe-bot:env(safe-area-inset-bottom,0px);
-}
-#app{display:flex;flex-direction:column;height:100%;max-width:480px;margin:0 auto}
+/* ═══════ RESET ═══════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overscroll-behavior:none}
+button{cursor:pointer;font:inherit;border:none;background:none;color:inherit}
+input{font:inherit;color:inherit;background:none;border:none;outline:none}
 
-/* ── HEADER ── */
-#hdr{padding:calc(var(--safe-top) + 10px) 14px 10px;background:var(--bg);border-bottom:1px solid var(--border);flex-shrink:0;z-index:50;transition:background .2s,border-color .2s}
-.hdr-row{display:flex;align-items:center;gap:8px}
-.hdr-back{background:var(--bg3);border:none;color:var(--text);width:34px;height:34px;border-radius:var(--r-sm);font-size:18px;cursor:pointer;display:none;align-items:center;justify-content:center;flex-shrink:0}
-.hdr-back.show{display:flex}
-#hdr-title{font-size:16px;font-weight:600;flex:1}
-#hdr-sub{font-size:11px;color:var(--text2);margin-top:1px}
-.hdr-btns{display:flex;gap:6px;align-items:center;flex-shrink:0}
-.hdr-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-size:12px;padding:5px 10px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap}
-.hdr-btn.hidden{display:none}
-.hdr-btn.active{background:var(--blueDim);border-color:var(--blue);color:var(--blue)}
-#theme-btn{font-size:16px;padding:5px 8px;line-height:1}
+/* ═══════ LAYOUT ═══════ */
+#app{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#header{flex:0 0 var(--header-h);display:flex;align-items:center;padding:0 16px;border-bottom:1px solid var(--border);background:var(--surface);gap:8px;z-index:10}
+#header h1{flex:1;font-size:17px;font-weight:600}
+.icon-btn{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;transition:background .15s}
+.icon-btn:hover{background:var(--border)}
+#main{flex:1;overflow-y:auto;padding:12px 12px 8px;display:flex;flex-direction:column;gap:12px}
+#nav{flex:0 0 var(--nav-h);display:flex;border-top:1px solid var(--border);background:var(--surface)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;color:var(--muted);padding:6px 0;transition:color .15s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn .nav-icon{font-size:20px}
 
-/* ── SCREENS ── */
-.screen{flex:1;overflow-y:auto;display:none;-webkit-overflow-scrolling:touch;padding-bottom:calc(60px + var(--safe-bot) + 20px)}
-.screen.active{display:block}
+/* Calendar nav icon */
+.cal-nav-icon{width:22px;height:22px;border-radius:3px;border:1.5px solid currentColor;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.cal-nav-icon .cal-top{font-size:5px;font-weight:700;line-height:1;text-align:center;padding:1px 0;background:currentColor;color:var(--surface);letter-spacing:.3px}
+.cal-nav-icon .cal-day{font-size:9px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;flex:1}
 
-/* ── HOME ── */
-.quick-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:14px 14px 0}
-.qs-card{text-align:center;padding:10px 4px;border-radius:var(--r-sm);border:1px solid var(--border);cursor:pointer;transition:opacity .15s}
-.qs-card.upper{background:var(--blueDim);border-color:var(--blueDimBorder)}
-.qs-card.lower{background:var(--amberDim);border-color:var(--amberDimBorder)}
-.qs-card.push{background:var(--pushBg);border-color:var(--push)}
-.qs-card.pull{background:var(--pullBg);border-color:var(--pull)}
-.qs-card.legs{background:var(--amberDim);border-color:var(--amberDimBorder)}
-.qs-card.push .qs-type{color:var(--push)}
-.qs-card.pull .qs-type{color:var(--pull)}
-.qs-card.legs .qs-type{color:var(--amber)}
-.qs-card.done{opacity:.4}
-.qs-type{font-size:10px;font-weight:700;display:block;text-transform:uppercase;letter-spacing:.05em}
-.qs-card.upper .qs-type{color:var(--blue)}
-.qs-card.lower .qs-type{color:var(--amber)}
-.qs-name{font-size:12px;font-weight:500;display:block;margin-top:2px}
-.sec-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);padding:16px 14px 8px}
-.day-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin:0 14px 8px;padding:13px 14px;cursor:pointer;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);transition:background .15s}
-.day-card:active{background:var(--bg3)}
-.dc-num{width:36px;height:36px;border-radius:var(--r-sm);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
-.day-card.upper .dc-num{background:var(--blueDim);color:var(--blue)}
-.day-card.lower .dc-num{background:var(--amberDim);color:var(--amber)}
-.day-card.push .dc-num{background:var(--pushBg);color:var(--push)}
-.day-card.pull .dc-num{background:var(--pullBg);color:var(--pull)}
-.day-card.legs .dc-num{background:var(--amberDim);color:var(--amber)}
-.dc-info{flex:1;min-width:0}
-.dc-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dc-sub{font-size:11px;color:var(--text2);margin-top:2px}
-.dc-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
-.dc-pct{font-size:12px}
-.dc-pct.done{color:var(--green)}
-.dc-pct.partial{color:var(--amber)}
-.prog-bar{width:50px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
-.prog-fill{height:100%;border-radius:2px;transition:width .3s}
-.prog-fill.upper{background:var(--blue)}
-.prog-fill.lower{background:var(--amber)}
-.prog-fill.push{background:var(--push)}
-.prog-fill.pull{background:var(--pull)}
-.prog-fill.legs{background:var(--amber)}
+/* ═══════ SCREENS ═══════ */
+.screen{display:none;flex-direction:column;gap:12px;animation:fadeIn .2s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-/* ── ROUTINE SWITCHER ── */
-.routine-switch{display:flex;gap:6px;padding:14px 14px 0}
-.rs-btn{flex:1;position:relative;background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:12px;font-weight:600;padding:9px 6px;border-radius:var(--r-sm);cursor:pointer;text-align:center;line-height:1.3;transition:background .15s}
-.rs-btn .rs-name{display:block}
-.rs-btn .rs-meta{display:block;font-size:9px;font-weight:500;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
-.rs-btn.active{background:var(--blueDim);border-color:var(--blue);color:var(--blue)}
-.rs-btn.active .rs-meta{color:var(--blue)}
-.prog-fill.complete{background:var(--green)}
-.dc-chev{color:var(--text3);font-size:16px}
+/* ═══════ CARDS ═══════ */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.card-title{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
 
-/* ── DAY DETAIL ── */
-#day-detail{padding-bottom:calc(60px + var(--safe-bot) + 20px)}
-.dd-top{padding:12px 14px 0}
-.dd-prog-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:4px}
-.dd-prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
-.dd-prog-label{font-size:11px;color:var(--text2);text-align:right;margin-bottom:10px}
-.warmup-bar{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:9px 12px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;margin-bottom:12px}
+/* ═══════ DAY GRID ═══════ */
+.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;transition:border-color .15s,background .15s;position:relative;overflow:hidden}
+.day-card:hover{border-color:var(--accent)}
+.day-card.done{border-color:var(--success)}
+.day-card .day-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.day-card .day-title{font-size:14px;font-weight:600;margin:2px 0}
+.day-card .day-sub{font-size:12px;color:var(--muted)}
+.day-card .done-badge{position:absolute;top:10px;right:10px;font-size:16px}
+.day-card .sets-preview{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px}
+.day-card .set-dot{width:8px;height:8px;border-radius:50%;background:var(--border)}
+.day-card .set-dot.done{background:var(--success)}
 
-/* Superset block */
-.ss-block{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin:0 14px 10px;overflow:hidden;box-shadow:var(--shadow)}
-.ss-hdr{display:flex;align-items:center;padding:10px 12px;gap:8px;border-bottom:1px solid var(--border)}
-.ss-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);flex:1}
-.ss-reps{font-size:11px;color:var(--text3);background:var(--bg3);padding:3px 8px;border-radius:20px}
-.ss-done-count{font-size:11px;color:var(--green)}
-.reorder-btns{display:none;gap:4px}
-.reorder-btns.show{display:flex}
-.ro-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:28px;height:28px;border-radius:6px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.ro-btn:disabled{opacity:.25;cursor:default}
+/* ═══════ WORKOUT VIEW ═══════ */
+.back-btn{display:flex;align-items:center;gap:6px;color:var(--accent);font-size:14px;font-weight:500;padding:4px 0;margin-bottom:4px;width:fit-content}
+.workout-title{font-size:20px;font-weight:700}
+.workout-sub{font-size:13px;color:var(--muted);margin-bottom:4px}
+.protocol-badge{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--muted);margin-bottom:12px}
 
-/* Exercise rows */
-.ex-item{border-bottom:1px solid var(--border)}
-.ex-item:last-child{border-bottom:none}
-.ex-row-hdr{display:flex;align-items:center;padding:10px 12px;gap:8px;cursor:pointer}
-.ex-row-hdr:active{background:var(--bg3)}
-.ex-tag{font-size:9px;font-weight:700;letter-spacing:.04em;padding:2px 6px;border-radius:4px;flex-shrink:0;text-transform:uppercase}
-.ex-tag.push{background:var(--pushBg);color:var(--push)}
-.ex-tag.pull{background:var(--pullBg);color:var(--pull)}
-.ex-tag.explosive{background:var(--explBg);color:var(--expl)}
-.ex-tag.functional{background:var(--funcBg);color:var(--func)}
-.ex-name{flex:1;font-size:13px;font-weight:500;line-height:1.3}
-.ex-summary{font-size:11px;color:var(--text2);flex-shrink:0}
-.ex-chevron{color:var(--text3);font-size:13px;transition:transform .2s;flex-shrink:0}
-.ex-chevron.open{transform:rotate(90deg)}
+.ss-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:10px}
+.ss-header{display:flex;align-items:center;padding:10px 14px;border-bottom:1px solid var(--border);gap:8px;cursor:pointer}
+.ss-label{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;flex:1}
+.ss-reps{font-size:12px;color:var(--accent);font-weight:600}
+.ss-chevron{font-size:14px;color:var(--muted);transition:transform .2s}
+.ss-block.collapsed .ss-chevron{transform:rotate(-90deg)}
+.ss-body{padding:4px 0}
+.ss-block.collapsed .ss-body{display:none}
 
-/* Set rows */
-.ex-sets{display:none;padding:0 12px 10px;background:var(--bg3)}
-.ex-sets.open{display:block}
-.set-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.set-num{font-size:11px;color:var(--text3);width:36px;flex-shrink:0}
-.set-input{background:var(--bg2);border:1px solid var(--border);color:var(--text);border-radius:6px;text-align:center;font-size:13px;font-family:inherit;transition:border-color .15s}
-.set-input:focus{outline:none;border-color:var(--blue)}
-.set-weight{width:62px;height:32px}
-.set-unit{font-size:10px;color:var(--text3);flex-shrink:0}
-.set-x{font-size:11px;color:var(--text3);flex-shrink:0}
-.set-reps{width:44px;height:32px}
-.set-dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
-.set-dot.done{background:var(--green);border-color:var(--green);color:#fff;font-size:12px}
-.set-dot.done::after{content:"✓"}
-.set-actions{display:flex;gap:6px;margin-top:6px;justify-content:space-between;align-items:center}
-.set-adj{background:var(--bg2);border:1px solid var(--border);color:var(--text2);font-size:12px;padding:5px 14px;border-radius:20px;cursor:pointer}
-.set-adj:active{background:var(--bg3)}
-.set-rest{background:var(--blue);border:none;color:#fff;font-size:12px;padding:6px 12px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:4px;font-weight:500}
-.set-rest:active{opacity:.85}
+.ex-row{padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--border)}
+.ex-row:last-child{border-bottom:none}
+.ex-top{display:flex;align-items:center;gap:8px}
+.ex-type-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;letter-spacing:.4px;text-transform:uppercase;flex-shrink:0}
+.ex-type-pill.push{background:color-mix(in srgb,var(--push) 15%,transparent);color:var(--push)}
+.ex-type-pill.pull{background:color-mix(in srgb,var(--pull) 15%,transparent);color:var(--pull)}
+.ex-type-pill.lower{background:color-mix(in srgb,var(--neutral) 15%,transparent);color:var(--neutral)}
+.ex-type-pill.core{background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn)}
+.ex-type-pill.power{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.ex-name{font-size:14px;font-weight:600;flex:1}
+.reorder-btn{font-size:14px;color:var(--muted);padding:4px;cursor:grab;touch-action:none}
 
-/* ── TIMER ── */
-#timer-screen{display:none;flex-direction:column;justify-content:center;align-items:center;padding:0 24px}
-#timer-screen.active{display:flex}
-#t-label{font-size:12px;color:var(--text2);margin-bottom:28px;letter-spacing:.08em;text-transform:uppercase}
-#timer-ring{width:200px;height:200px;position:relative;margin:0 auto 28px}
-#t-svg{transform:rotate(-90deg)}
-#t-track{fill:none;stroke:var(--border);stroke-width:10}
-#t-arc{fill:none;stroke:var(--blue);stroke-width:10;stroke-linecap:round;stroke-dasharray:565;stroke-dashoffset:0;transition:stroke-dashoffset .9s linear}
-#t-arc.warn{stroke:var(--amber)}
-#t-arc.urgent{stroke:var(--push)}
-#t-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:300;letter-spacing:-2px;color:var(--text)}
-#t-skip{background:var(--bg3);border:1px solid var(--border);color:var(--text);font-size:15px;padding:13px 36px;border-radius:var(--r);cursor:pointer;font-weight:500}
-#t-skip:active{background:var(--bg4)}
+.sets-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sets-ctrl{display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:2px 4px}
+.sets-ctrl button{width:24px;height:24px;border-radius:6px;font-size:16px;line-height:1;color:var(--accent)}
+.sets-ctrl span{font-size:13px;font-weight:600;min-width:40px;text-align:center}
+.set-entries{display:flex;gap:6px;flex-wrap:wrap}
+.set-entry{display:flex;flex-direction:column;align-items:center;gap:2px}
+.set-entry label{font-size:9px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.set-entry input{width:52px;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:4px 6px;font-size:13px;font-weight:600}
+.set-entry input:focus{border-color:var(--accent)}
+.set-done-btn{margin-top:16px;align-self:center;width:28px;height:28px;border-radius:50%;border:2px solid var(--border);font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.set-done-btn.done{background:var(--success);border-color:var(--success);color:#fff}
 
-/* ── CALENDAR ── */
-#calendar-screen{padding:14px}
-.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.cal-nav-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text);width:34px;height:34px;border-radius:var(--r-sm);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.cal-month{font-size:16px;font-weight:600}
-.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:16px}
-.cal-dow{text-align:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);padding:4px 0}
-.cal-day{text-align:center;padding:5px 2px;border-radius:6px;cursor:pointer;min-height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px solid transparent}
-.cal-day.empty{pointer-events:none}
-.cal-day.today{border-color:var(--blue)}
-.cal-dot{width:5px;height:5px;border-radius:50%}
-.cal-day.upper .cal-dot{background:var(--blue)}
-.cal-day.lower .cal-dot{background:var(--amber)}
-.cal-day.push .cal-dot{background:var(--push)}
-.cal-day.pull .cal-dot{background:var(--pull)}
-.cal-day.legs .cal-dot{background:var(--amber)}
-.cal-day.has-workout .cal-dn{font-weight:700}
-.cal-day.selected{background:var(--bg3);border-color:var(--border2)}
-.cal-log-title{font-size:13px;font-weight:600;margin-bottom:10px;color:var(--text2)}
-.cal-entry{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
-.cal-entry-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.cal-entry-day{font-size:14px;font-weight:600}
-.cal-entry-ss{margin-bottom:6px}
-.cal-entry-ss-name{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
-.cal-entry-ex{display:flex;align-items:center;gap:6px;font-size:12px;margin-bottom:3px}
-.cal-sets-inline{color:var(--text2);font-size:11px;flex-shrink:0}
-.cal-empty{text-align:center;padding:32px 16px;color:var(--text3);font-size:13px}
+.finish-btn{background:var(--success);color:#fff;font-size:15px;font-weight:700;padding:14px;border-radius:var(--radius);text-align:center;width:100%;margin-top:4px;transition:opacity .15s}
+.finish-btn:hover{opacity:.85}
 
-/* ── PROGRESS ── */
-#progress-screen{padding:14px}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.stat-cell{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center;box-shadow:var(--shadow)}
-.stat-val{font-size:28px;font-weight:300}
-.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-top:3px}
-.prog-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow)}
-.prog-card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:12px}
-.prog-row{margin-bottom:10px}
-.prog-row:last-child{margin-bottom:0}
-.prog-row-top{display:flex;justify-content:space-between;margin-bottom:4px}
-.prog-row-name{font-size:13px;font-weight:500}
-.prog-row-val{font-size:12px;color:var(--text2)}
-.prog-bar2{height:5px;background:var(--border);border-radius:3px;overflow:hidden}
-.prog-fill2{height:100%;border-radius:3px;transition:width .4s}
+/* ═══════ CALENDAR ═══════ */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-header-cell{font-size:10px;font-weight:700;color:var(--muted);padding:4px 0}
+.cal-cell{aspect-ratio:1;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;position:relative;cursor:default}
+.cal-cell.today{border:2px solid var(--accent);font-weight:700}
+.cal-cell.has-workout{background:color-mix(in srgb,var(--success) 20%,transparent)}
+.cal-cell.has-workout::after{content:'•';position:absolute;bottom:1px;left:50%;transform:translateX(-50%);font-size:8px;color:var(--success)}
+.cal-cell.muted{color:var(--muted)}
+.month-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.month-nav button{font-size:18px;color:var(--accent);padding:4px 8px;border-radius:6px}
+.month-nav h3{font-size:15px;font-weight:600}
 
-/* ── BOTTOM NAV ── */
-#bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:8px 16px calc(var(--safe-bot) + 8px);background:var(--bg2);border-top:1px solid var(--border);display:flex;justify-content:space-around;z-index:100;transition:background .2s}
-.bnav-btn{background:none;border:none;color:var(--text3);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;padding:4px 12px;border-radius:var(--r-sm)}
-.bnav-btn.active{color:var(--blue)}
-.bnav-icon{font-size:20px}
+.log-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.log-item{background:var(--card);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center}
+.log-item .log-date{font-size:12px;color:var(--muted)}
+.log-item .log-day{font-size:14px;font-weight:600}
+
+/* ═══════ PROFILE / LOGIN ═══════ */
+.auth-wrap{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:auto;padding:20px 0}
+.auth-wrap h2{font-size:20px;font-weight:700;text-align:center}
+.auth-wrap p{text-align:center;color:var(--muted);font-size:13px}
+.field{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
+.field input{font-size:15px}
+.btn-primary{background:var(--accent);color:#fff;font-weight:700;padding:13px;border-radius:var(--radius);font-size:15px;text-align:center;width:100%;transition:opacity .15s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:600;padding:12px;border-radius:var(--radius);font-size:14px;text-align:center;width:100%;transition:background .15s}
+.btn-secondary:hover{background:var(--card)}
+.btn-danger{background:color-mix(in srgb,var(--push) 15%,transparent);border:1px solid var(--push);color:var(--push);font-weight:600;padding:10px;border-radius:var(--radius);font-size:14px;text-align:center;width:100%}
+.auth-toggle{text-align:center;color:var(--accent);font-size:13px;cursor:pointer;text-decoration:underline}
+.error-msg{color:var(--push);font-size:13px;text-align:center;min-height:18px}
+.biometric-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.biometric-row span{flex:1;font-size:14px}
+.biometric-row .bio-icon{font-size:24px}
+.toggle-sw{width:40px;height:22px;border-radius:11px;background:var(--border);position:relative;transition:background .2s;cursor:pointer}
+.toggle-sw::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s}
+.toggle-sw.on{background:var(--accent)}
+.toggle-sw.on::after{transform:translateX(18px)}
+
+.profile-avatar{width:64px;height:64px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;margin:0 auto 8px}
+.profile-name{font-size:18px;font-weight:700;text-align:center}
+.profile-email{font-size:13px;color:var(--muted);text-align:center;margin-bottom:4px}
+.stat-row{display:flex;gap:8px;margin:8px 0}
+.stat-box{flex:1;background:var(--card);border-radius:10px;padding:10px;text-align:center}
+.stat-box .stat-num{font-size:22px;font-weight:700;color:var(--accent)}
+.stat-box .stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+
+/* ═══════ SHARE SHEET ═══════ */
+.share-sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:100;animation:fadeIn .2s}
+.share-sheet .sheet-body{background:var(--surface);border-radius:20px 20px 0 0;padding:20px 16px 32px;width:100%;display:flex;flex-direction:column;gap:10px}
+.share-sheet h3{font-size:17px;font-weight:700;text-align:center;margin-bottom:4px}
+.share-option{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;cursor:pointer;transition:background .15s}
+.share-option:hover{background:var(--border)}
+.share-option .share-icon{font-size:22px}
+.share-option .share-label{font-size:15px;font-weight:500}
+
+/* ═══════ SAVE INDICATOR ═══════ */
+#save-indicator{position:fixed;top:60px;right:12px;background:var(--success);color:#fff;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none}
+#save-indicator.show{opacity:1}
+
+/* ═══════ TOAST ═══════ */
+#toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:13px;font-weight:600;padding:8px 16px;border-radius:20px;opacity:0;transition:opacity .3s;z-index:200;white-space:nowrap;pointer-events:none}
+#toast.show{opacity:1}
 </style>
 </head>
 <body>
 <div id="app">
-
   <!-- HEADER -->
-  <div id="hdr">
-    <div class="hdr-row">
-      <button class="hdr-back" id="back-btn">←</button>
-      <div style="flex:1">
-        <div id="hdr-title">Workout Tracker</div>
-        <div id="hdr-sub"></div>
+  <div id="header">
+    <h1 id="header-title">Workout Tracker</h1>
+    <button class="icon-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle theme">☀️</button>
+    <button class="icon-btn" id="share-btn" onclick="openShare()" title="Share" style="display:none">↑</button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- HOME SCREEN -->
+    <div id="screen-home" class="screen active">
+      <div id="day-grid" class="day-grid"></div>
+      <div class="card" style="font-size:12px;color:var(--muted);line-height:1.6">
+        <div class="card-title">Protocol</div>
+        🔬 <strong>Burke et al. 2024</strong> — antagonist-pair supersets. 4 sets × 8–12 RM (1–2 RIR). ~20 s between exercises within pair · 2 min rest after each pair.
       </div>
-      <div class="hdr-btns">
-        <button class="hdr-btn hidden" id="reorder-btn">Reorder</button>
-        <button class="hdr-btn" id="theme-btn">☀️</button>
+    </div>
+
+    <!-- WORKOUT SCREEN -->
+    <div id="screen-workout" class="screen">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <div class="workout-title" id="w-title"></div>
+      <div class="workout-sub" id="w-sub"></div>
+      <div class="protocol-badge">⏱ 20 s within pair &nbsp;·&nbsp; 2 min between pairs</div>
+      <div id="w-body"></div>
+      <button class="finish-btn" onclick="finishWorkout()">✓ Mark Session Complete</button>
+    </div>
+
+    <!-- CALENDAR SCREEN -->
+    <div id="screen-calendar" class="screen">
+      <div class="card">
+        <div class="month-nav">
+          <button onclick="calPrev()">‹</button>
+          <h3 id="cal-month-label"></h3>
+          <button onclick="calNext()">›</button>
+        </div>
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Completed Sessions</div>
+        <div class="log-list" id="log-list"></div>
       </div>
     </div>
-  </div>
 
-  <!-- HOME -->
-  <div id="home-screen" class="screen active">
-    <div class="routine-switch" id="routine-switch"></div>
-    <div class="quick-strip" id="quick-strip"></div>
-    <div class="sec-label">Select Workout</div>
-    <div id="day-list"></div>
-  </div>
-
-  <!-- DAY DETAIL -->
-  <div id="day-screen" class="screen">
-    <div id="day-detail"></div>
-  </div>
-
-  <!-- TIMER -->
-  <div id="timer-screen" class="screen">
-    <div id="t-label">Rest — 2:00</div>
-    <div id="timer-ring">
-      <svg id="t-svg" width="200" height="200" viewBox="0 0 200 200">
-        <circle id="t-track" cx="100" cy="100" r="90"/>
-        <circle id="t-arc"   cx="100" cy="100" r="90"/>
-      </svg>
-      <div id="t-num">2:00</div>
+    <!-- PROFILE SCREEN -->
+    <div id="screen-profile" class="screen">
+      <!-- shown when logged out -->
+      <div id="auth-panel"></div>
+      <!-- shown when logged in -->
+      <div id="user-panel" style="display:none;flex-direction:column;gap:12px"></div>
     </div>
-    <button id="t-skip">Done resting →</button>
+
+  </div><!-- /main -->
+
+  <!-- NAV -->
+  <div id="nav">
+    <button class="nav-btn active" id="nav-home" onclick="navTo('home')">
+      <span class="nav-icon">🏋️</span><span>Workouts</span>
+    </button>
+    <button class="nav-btn" id="nav-calendar" onclick="navTo('calendar')">
+      <span class="nav-icon">
+        <span class="cal-nav-icon">
+          <span class="cal-top" id="cal-icon-mo"></span>
+          <span class="cal-day" id="cal-icon-d"></span>
+        </span>
+      </span>
+      <span>Calendar</span>
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="navTo('profile')">
+      <span class="nav-icon">👤</span><span>Profile</span>
+    </button>
   </div>
+</div><!-- /app -->
 
-  <!-- CALENDAR -->
-  <div id="calendar-screen" class="screen">
-    <div class="cal-nav">
-      <button class="cal-nav-btn" id="cal-prev">‹</button>
-      <span class="cal-month" id="cal-month-label"></span>
-      <button class="cal-nav-btn" id="cal-next">›</button>
-    </div>
-    <div class="cal-grid" id="cal-grid"></div>
-    <div class="cal-log-title" id="cal-log-title"></div>
-    <div id="cal-log"></div>
-  </div>
+<div id="save-indicator">Saved ✓</div>
+<div id="toast"></div>
 
-  <!-- PROGRESS -->
-  <div id="progress-screen" class="screen"></div>
-
-  <!-- BOTTOM NAV -->
-  <nav id="bnav">
-    <button class="bnav-btn active" id="nav-home"     onclick="goHome()">    <span class="bnav-icon">🏋️</span>Plan</button>
-    <button class="bnav-btn"        id="nav-calendar" onclick="goCalendar()"><span class="bnav-icon">📅</span>Calendar</button>
-    <button class="bnav-btn"        id="nav-progress" onclick="goProgress()"><span class="bnav-icon">📊</span>Progress</button>
-  </nav>
-</div>
+<!-- Firebase v9 compat -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 
 <script>
-/* ═══════════════ PLAN DATA ═══════════════ */
-/* Active routine: 2-5-15 method (PPL ×2). Each muscle 2×/week, 5 hard sets/muscle, 15 sets/day.
-   Per-exercise set counts live on ex.sets (sum to 5 per muscle). */
-const ROUTINE_215 = [
-  {id:"p1",day:1,type:"push",short:"Push A",
-   title:"Push A — Chest · Shoulders · Triceps",sub:"15 sets · 5 per muscle",
-   ss:[
-    {lbl:"Chest",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Barbell bench press · 6–8",sets:2},
-      {t:"push",n:"Incline DB press · 8–10",sets:2},
-      {t:"push",n:"Pec-deck / cable fly · 12–15",sets:1}]},
-    {lbl:"Shoulders",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Seated DB shoulder press · 8–10",sets:2},
-      {t:"push",n:"DB lateral raise · 12–15",sets:2},
-      {t:"push",n:"Cable lateral raise · 15",sets:1}]},
-    {lbl:"Triceps",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Close-grip bench press · 8–10",sets:2},
-      {t:"push",n:"Rope pushdown · 12–15",sets:2},
-      {t:"push",n:"Overhead cable extension · 12–15",sets:1}]},
-  ]},
-  {id:"p2",day:2,type:"pull",short:"Pull A",
-   title:"Pull A — Back · Biceps · Core",sub:"15 sets · 5 per muscle",
-   ss:[
-    {lbl:"Back",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell bent-over row · 6–8",sets:2},
-      {t:"pull",n:"Lat pulldown · 8–10",sets:2},
-      {t:"pull",n:"Straight-arm pulldown · 12–15",sets:1}]},
-    {lbl:"Biceps",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell curl · 8–10",sets:2},
-      {t:"pull",n:"Incline DB curl · 10–12",sets:2},
-      {t:"pull",n:"Hammer curl · 12–15",sets:1}]},
-    {lbl:"Core",reps:"5 sets",defSets:2,ex:[
-      {t:"functional",n:"Hanging leg raise · 12–15",sets:2},
-      {t:"functional",n:"Cable crunch · 12–15",sets:2},
-      {t:"functional",n:"Pallof press · 12 / side",sets:1}]},
-  ]},
-  {id:"p3",day:3,type:"legs",short:"Legs A",
-   title:"Legs A — Quads · Hamstrings · Glutes",sub:"15 sets · 5 per muscle · quad emphasis",
-   ss:[
-    {lbl:"Quads",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Back squat (or hack squat) · 6–8",sets:2},
-      {t:"push",n:"Leg press · 10–12",sets:2},
-      {t:"push",n:"Leg extension · 15",sets:1}]},
-    {lbl:"Hamstrings",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Romanian deadlift (moderate) · 8–10",sets:2},
-      {t:"pull",n:"Seated leg curl · 10–12",sets:2},
-      {t:"pull",n:"Lying leg curl · 15",sets:1}]},
-    {lbl:"Glutes",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell hip thrust · 8–10",sets:2},
-      {t:"push",n:"DB walking lunge · 10–12",sets:2},
-      {t:"pull",n:"Hip abduction machine · 15",sets:1}]},
-  ]},
-  {id:"p4",day:4,type:"push",short:"Push B",
-   title:"Push B — Shoulders · Chest · Triceps",sub:"15 sets · 5 per muscle · vertical emphasis",
-   ss:[
-    {lbl:"Shoulders",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Standing barbell overhead press · 6–8",sets:2},
-      {t:"push",n:"DB lateral raise · 12–15",sets:2},
-      {t:"push",n:"Rear-delt fly · 15",sets:1}]},
-    {lbl:"Chest",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Incline barbell press · 8–10",sets:2},
-      {t:"push",n:"Weighted dip · 8–10",sets:2},
-      {t:"push",n:"Cable fly · 12–15",sets:1}]},
-    {lbl:"Triceps",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Overhead DB extension · 10–12",sets:2},
-      {t:"push",n:"Cable pushdown · 12–15",sets:2},
-      {t:"push",n:"Cable kickback · 15",sets:1}]},
-  ]},
-  {id:"p5",day:5,type:"pull",short:"Pull B",
-   title:"Pull B — Back · Biceps · Core",sub:"15 sets · 5 per muscle · width emphasis",
-   ss:[
-    {lbl:"Back",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Weighted pull-up · 6–8",sets:2},
-      {t:"pull",n:"Chest-supported row · 8–10",sets:2},
-      {t:"pull",n:"Face pull · 15",sets:1}]},
-    {lbl:"Biceps",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Preacher curl · 8–10",sets:2},
-      {t:"pull",n:"Cable curl · 10–12",sets:2},
-      {t:"pull",n:"Concentration curl · 12–15",sets:1}]},
-    {lbl:"Core",reps:"5 sets",defSets:2,ex:[
-      {t:"functional",n:"Ab-wheel rollout · 10–12",sets:2},
-      {t:"functional",n:"Weighted Russian twist · 15 / side",sets:2},
-      {t:"functional",n:"Side plank · 30–45 s / side",sets:1}]},
-  ]},
-  {id:"p6",day:6,type:"legs",short:"Legs B",
-   title:"Legs B — Hamstrings · Glutes · Quads",sub:"15 sets · 5 per muscle · posterior emphasis",
-   ss:[
-    {lbl:"Hamstrings",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Lying leg curl · 10–12",sets:2},
-      {t:"pull",n:"Good morning (light) / Nordic · 8–10",sets:2},
-      {t:"pull",n:"Seated leg curl · 15",sets:1}]},
-    {lbl:"Glutes",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell hip thrust · 8–10",sets:2},
-      {t:"push",n:"Bulgarian split squat · 10–12",sets:2},
-      {t:"pull",n:"Cable pull-through · 15",sets:1}]},
-    {lbl:"Quads",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Hack squat · 8–10",sets:2},
-      {t:"push",n:"Leg extension · 12–15",sets:2},
-      {t:"push",n:"Goblet squat · 15",sets:1}]},
-  ]},
-];
-
-/* Backup routine: original 6-day superset plan */
-const ROUTINE_SUPERSET = [
-  {id:"d1",day:1,type:"upper",short:"Upper A",
-   title:"Upper A — Horizontal Push/Pull",sub:"Chest · Back · Arms",
-   ss:[
-    {lbl:"SS 1",reps:"3 × 8",      defSets:3,ex:[{t:"push",n:"Bench press"},{t:"pull",n:"Cable seated row"}]},
-    {lbl:"SS 2",reps:"3 × 10",     defSets:3,ex:[{t:"push",n:"DB incline press"},{t:"pull",n:"DB one arm row"}]},
-    {lbl:"SS 3",reps:"3 × 12",     defSets:3,ex:[{t:"push",n:"Cable tricep pushdown"},{t:"pull",n:"DB alt. bicep curl"}]},
-    {lbl:"SS 4",reps:"3 × 12",     defSets:3,ex:[{t:"push",n:"Dips"},{t:"pull",n:"Back hyperextension"}]},
-    {lbl:"SS 5",reps:"2 × 8",      defSets:2,ex:[{t:"explosive",n:"Medicine ball chest throw"},{t:"explosive",n:"Kettlebell swing"}]},
-  ]},
-  {id:"d2",day:2,type:"lower",short:"Lower A",
-   title:"Lower A — Quad + Hip Dominant",sub:"Quads · Hamstrings · Glutes · Power",
-   ss:[
-    {lbl:"SS 1",reps:"3 × 8+5",    defSets:3,ex:[{t:"pull",n:"Romanian deadlift"},{t:"explosive",n:"Standing jump"}]},
-    {lbl:"SS 2",reps:"3 × 12 ea",  defSets:3,ex:[{t:"push",n:"DB forward lunge"},{t:"pull",n:"Machine leg curl"}]},
-    {lbl:"SS 3",reps:"3 × 12",     defSets:3,ex:[{t:"push",n:"Leg extension"},{t:"pull",n:"Hip thrust"}]},
-    {lbl:"SS 4",reps:"2 × 8",      defSets:2,ex:[{t:"explosive",n:"Catch squats"},{t:"explosive",n:"Plate pogos"}]},
-    {lbl:"SS 5",reps:"3 × 15",     defSets:3,ex:[{t:"pull",n:"Glute bridge"},{t:"functional",n:"Plate Russian twist"}]},
-  ]},
-  {id:"d3",day:3,type:"upper",short:"Upper B",
-   title:"Upper B — Vertical Push/Pull",sub:"Shoulders · Lats · Rear Delts",
-   ss:[
-    {lbl:"SS 1",reps:"3 × 6–8",    defSets:3,ex:[{t:"pull",n:"Weighted pull-up"},{t:"push",n:"DB shoulder press"}]},
-    {lbl:"SS 2",reps:"3 × 10",     defSets:3,ex:[{t:"pull",n:"Cable lat pulldown"},{t:"push",n:"Barbell military press"}]},
-    {lbl:"SS 3",reps:"3 × 12",     defSets:3,ex:[{t:"pull",n:"Cable rope face pull"},{t:"push",n:"DB lateral raise"}]},
-    {lbl:"SS 4",reps:"3 × 10",     defSets:3,ex:[{t:"pull",n:"Barbell bent over row"},{t:"push",n:"Plate push-ups"}]},
-    {lbl:"SS 5",reps:"3 rounds",   defSets:3,ex:[{t:"functional",n:"Farmer carry 30–40m"},{t:"pull",n:"Y raise × 12"}]},
-  ]},
-  {id:"d4",day:4,type:"lower",short:"Lower B",
-   title:"Lower B — Posterior Chain + Glutes",sub:"Glutes · Hamstrings · Stability",
-   ss:[
-    {lbl:"SS 1",reps:"3 × 8+15",   defSets:3,ex:[{t:"push",n:"Barbell back squat"},{t:"functional",n:"Banded walk"}]},
-    {lbl:"SS 2",reps:"3 × 10+8",   defSets:3,ex:[{t:"push",n:"DB reverse lunge"},{t:"explosive",n:"Squat jump"}]},
-    {lbl:"SS 3",reps:"3 × 12",     defSets:3,ex:[{t:"push",n:"Leg press"},{t:"pull",n:"Hip adductor machine"}]},
-    {lbl:"SS 4",reps:"3 × 10+15",  defSets:3,ex:[{t:"pull",n:"Barbell hip thrust"},{t:"pull",n:"Glute bridge"}]},
-    {lbl:"SS 5",reps:"3 × 10 ea",  defSets:3,ex:[{t:"functional",n:"Airplane"},{t:"push",n:"Lateral lunge"}]},
-  ]},
-  {id:"d5",day:5,type:"upper",short:"Upper C",
-   title:"Upper C — Power Upper, Full Balance",sub:"Full Upper · Explosive · Strength",
-   ss:[
-    {lbl:"SS 1",reps:"4 × 5",      defSets:4,ex:[{t:"push",n:"Bench press — max load"},{t:"pull",n:"Cable seated row — max"}]},
-    {lbl:"SS 2",reps:"3 × 6+10",   defSets:3,ex:[{t:"pull",n:"Weighted pull-up × 6"},{t:"push",n:"DB shoulder press × 10"}]},
-    {lbl:"SS 3",reps:"3 × 10+12",  defSets:3,ex:[{t:"pull",n:"Cable seated row"},{t:"functional",n:"Wood chopper"}]},
-    {lbl:"SS 4",reps:"3 × 12+10",  defSets:3,ex:[{t:"push",n:"Dips × 12"},{t:"functional",n:"Crawl shoulder tap × 10"}]},
-    {lbl:"SS 5",reps:"2 rounds",   defSets:2,ex:[{t:"explosive",n:"Kettlebell swing × 12"},{t:"functional",n:"Farmer carry 30–40m"}]},
-  ]},
-  {id:"d6",day:6,type:"lower",short:"Lower C",
-   title:"Lower C — Power Lower + Core",sub:"Full Lower · Power · Core",
-   ss:[
-    {lbl:"SS 1",reps:"4 × 5+5",    defSets:4,ex:[{t:"push",n:"Barbell squat — max load"},{t:"explosive",n:"Jump squat × 5"}]},
-    {lbl:"SS 2",reps:"3 × 8+5",    defSets:3,ex:[{t:"pull",n:"Romanian deadlift × 8"},{t:"explosive",n:"Standing broad jump × 5"}]},
-    {lbl:"SS 3",reps:"3 × 10+12",  defSets:3,ex:[{t:"push",n:"DB reverse lunge × 10 ea"},{t:"pull",n:"Barbell hip thrust × 12"}]},
-    {lbl:"SS 4",reps:"3 × 12+10",  defSets:3,ex:[{t:"pull",n:"Hip abductor machine × 12"},{t:"functional",n:"Airplane × 10 ea side"}]},
-    {lbl:"SS 5",reps:"3 × 15+20",  defSets:3,ex:[{t:"functional",n:"DB raise crunch × 15"},{t:"functional",n:"Plate Russian twist × 20"}]},
-  ]},
-];
-
-/* Upper/Lower routine: 3 upper + 3 lower days, true 45/45 weekly split.
-   Keeps the 2-5-15 session rules (5 hard sets/muscle, 15/day). Majors hit 2×;
-   biceps/triceps get 1 direct block/week plus heavy indirect press/pull volume. */
-const ROUTINE_UL = [
-  {id:"ul1",day:1,type:"upper",short:"Upper A",
-   title:"Upper A — Chest · Back · Triceps",sub:"15 sets · 5 per muscle · horizontal",
-   ss:[
-    {lbl:"Chest",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Barbell bench press · 6–8",sets:2},
-      {t:"push",n:"Incline DB press · 8–10",sets:2},
-      {t:"push",n:"Cable fly · 12–15",sets:1}]},
-    {lbl:"Back",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell bent-over row · 6–8",sets:2},
-      {t:"pull",n:"Lat pulldown · 8–10",sets:2},
-      {t:"pull",n:"Straight-arm pulldown · 12–15",sets:1}]},
-    {lbl:"Triceps",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Close-grip bench press · 8–10",sets:2},
-      {t:"push",n:"Rope pushdown · 12–15",sets:2},
-      {t:"push",n:"Overhead cable extension · 12–15",sets:1}]},
-  ]},
-  {id:"ul2",day:2,type:"lower",short:"Lower A",
-   title:"Lower A — Quads · Hamstrings · Calves",sub:"15 sets · 5 per muscle · quad focus",
-   ss:[
-    {lbl:"Quads",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Back squat · 6–8",sets:2},
-      {t:"push",n:"Leg press · 10–12",sets:2},
-      {t:"push",n:"Leg extension · 15",sets:1}]},
-    {lbl:"Hamstrings",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Romanian deadlift (moderate) · 8–10",sets:2},
-      {t:"pull",n:"Seated leg curl · 10–12",sets:2},
-      {t:"pull",n:"Lying leg curl · 15",sets:1}]},
-    {lbl:"Calves",reps:"5 sets",defSets:3,ex:[
-      {t:"push",n:"Standing calf raise · 10–12",sets:3},
-      {t:"push",n:"Seated calf raise · 15–20",sets:2}]},
-  ]},
-  {id:"ul3",day:3,type:"upper",short:"Upper B",
-   title:"Upper B — Shoulders · Back · Biceps",sub:"15 sets · 5 per muscle · vertical",
-   ss:[
-    {lbl:"Shoulders",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Standing barbell overhead press · 6–8",sets:2},
-      {t:"push",n:"DB lateral raise · 12–15",sets:2},
-      {t:"push",n:"Rear-delt fly · 15",sets:1}]},
-    {lbl:"Back",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Weighted pull-up · 6–8",sets:2},
-      {t:"pull",n:"Chest-supported row · 8–10",sets:2},
-      {t:"pull",n:"Face pull · 15",sets:1}]},
-    {lbl:"Biceps",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell curl · 8–10",sets:2},
-      {t:"pull",n:"Incline DB curl · 10–12",sets:2},
-      {t:"pull",n:"Hammer curl · 12–15",sets:1}]},
-  ]},
-  {id:"ul4",day:4,type:"lower",short:"Lower B",
-   title:"Lower B — Hamstrings · Glutes · Calves",sub:"15 sets · 5 per muscle · posterior",
-   ss:[
-    {lbl:"Hamstrings",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Romanian deadlift (moderate) · 8–10",sets:2},
-      {t:"pull",n:"Lying leg curl · 10–12",sets:2},
-      {t:"pull",n:"Good morning (light) · 10–12",sets:1}]},
-    {lbl:"Glutes",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell hip thrust · 8–10",sets:2},
-      {t:"push",n:"Bulgarian split squat · 10–12",sets:2},
-      {t:"pull",n:"Cable pull-through · 15",sets:1}]},
-    {lbl:"Calves",reps:"5 sets",defSets:3,ex:[
-      {t:"push",n:"Seated calf raise · 15–20",sets:3},
-      {t:"push",n:"Standing calf raise · 10–12",sets:2}]},
-  ]},
-  {id:"ul5",day:5,type:"upper",short:"Upper C",
-   title:"Upper C — Chest · Shoulders · Core",sub:"15 sets · 5 per muscle · balance",
-   ss:[
-    {lbl:"Chest",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Incline barbell press · 6–8",sets:2},
-      {t:"push",n:"Weighted dip · 8–10",sets:2},
-      {t:"push",n:"Pec-deck fly · 12–15",sets:1}]},
-    {lbl:"Shoulders",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Seated DB shoulder press · 8–10",sets:2},
-      {t:"push",n:"Cable lateral raise · 12–15",sets:2},
-      {t:"pull",n:"Face pull · 15",sets:1}]},
-    {lbl:"Core",reps:"5 sets",defSets:2,ex:[
-      {t:"functional",n:"Hanging leg raise · 12–15",sets:2},
-      {t:"functional",n:"Cable crunch · 12–15",sets:2},
-      {t:"functional",n:"Pallof press · 12 / side",sets:1}]},
-  ]},
-  {id:"ul6",day:6,type:"lower",short:"Lower C",
-   title:"Lower C — Glutes · Quads · Core",sub:"15 sets · 5 per muscle · glute focus",
-   ss:[
-    {lbl:"Glutes",reps:"5 sets",defSets:2,ex:[
-      {t:"pull",n:"Barbell hip thrust · 8–10",sets:2},
-      {t:"push",n:"DB walking lunge · 10–12",sets:2},
-      {t:"pull",n:"Hip abduction machine · 15",sets:1}]},
-    {lbl:"Quads",reps:"5 sets",defSets:2,ex:[
-      {t:"push",n:"Hack squat · 8–10",sets:2},
-      {t:"push",n:"Leg extension · 12–15",sets:2},
-      {t:"push",n:"Goblet squat · 15",sets:1}]},
-    {lbl:"Core",reps:"5 sets",defSets:2,ex:[
-      {t:"functional",n:"Ab-wheel rollout · 10–12",sets:2},
-      {t:"functional",n:"Weighted Russian twist · 15 / side",sets:2},
-      {t:"functional",n:"Side plank · 30–45 s / side",sets:1}]},
-  ]},
-];
-
-/* ═══════════════ ROUTINES REGISTRY ═══════════════ */
-const ROUTINES = {
-  "215":      {name:"2-5-15",     meta:"PPL ×2",  days:ROUTINE_215},
-  "ul":       {name:"Upper/Lower",meta:"3+3",     days:ROUTINE_UL},
-  "superset": {name:"Superset",   meta:"6-day SS",days:ROUTINE_SUPERSET},
+// ════════════════════════════════════════════════
+// FIREBASE CONFIG  ← replace with your values
+// ════════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:            "REPLACE_WITH_YOUR_API_KEY",
+  authDomain:        "REPLACE_WITH_YOUR_AUTH_DOMAIN",
+  projectId:         "REPLACE_WITH_YOUR_PROJECT_ID",
+  storageBucket:     "REPLACE_WITH_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "REPLACE_WITH_YOUR_MESSAGING_SENDER_ID",
+  appId:             "REPLACE_WITH_YOUR_APP_ID"
 };
-const ROUTINE_ORDER = ["215","ul","superset"];
-function allDays(){ return [...ROUTINE_215, ...ROUTINE_UL, ...ROUTINE_SUPERSET]; }
-function findDay(id){ return allDays().find(d=>d.id===id); }
 
-/* ═══════════════ STATE ═══════════════ */
-const SK = "wt_v3";
-let S = (() => { try{ return JSON.parse(localStorage.getItem(SK)||"null")||{config:{},sessions:{}}; }catch(e){ return {config:{},sessions:{}}; } })();
-if(!S.config) S.config={};
-if(!S.sessions) S.sessions={};
-if(!ROUTINES[S.routine]) S.routine="215";   // default to the active 2-5-15 routine
-const THEME_KEY = "wt_theme";
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db   = firebase.firestore();
+db.enablePersistence().catch(()=>{});
 
-let PLAN = ROUTINES[S.routine].days;          // active routine (re-pointed on switch)
-
-function save(){ localStorage.setItem(SK, JSON.stringify(S)); }
-function today(){ return new Date().toISOString().slice(0,10); }
-
-function setRoutine(id){
-  if(!ROUTINES[id]) return;
-  S.routine=id; PLAN=ROUTINES[id].days; save();
-  goHome();
-}
-
-function getDayConfig(dayId){
-  if(!S.config[dayId]){ S.config[dayId]={ssOrder:findDay(dayId).ss.map((_,i)=>i)}; save(); }
-  return S.config[dayId];
-}
-function getSession(dayId, date){
-  const key=`${date}_${dayId}`;
-  if(!S.sessions[key]){ S.sessions[key]={dayId,date,sets:{},setCount:{},opened:Date.now()}; save(); }
-  return S.sessions[key];
-}
-function getSetCount(sess,ssIdx,exIdx){
-  const k=`${ssIdx}-${exIdx}`;
-  if(sess.setCount[k]==null){
-    const day=findDay(sess.dayId), ss=day.ss[ssIdx], ex=ss.ex[exIdx];
-    sess.setCount[k]=(ex && ex.sets!=null)?ex.sets:ss.defSets;
+// ════════════════════════════════════════════════
+// WORKOUT PLAN — Burke 2024, antagonist-pair supersets
+// Push-before-pull order (Paz 2017), PAP finishers last
+// ════════════════════════════════════════════════
+const PLAN = [
+  {
+    id:"d1", type:"upper", short:"Upper A",
+    title:"Upper A — Horizontal Push / Pull",
+    sub:"Chest · Back · Arms",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 8–12",defSets:4,note:"Primary strength block",ex:[
+        {t:"push",n:"Bench Press"},
+        {t:"pull",n:"Barbell Bent Over Row"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 10",defSets:3,ex:[
+        {t:"push",n:"DB Incline Press"},
+        {t:"pull",n:"DB One Arm Row"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12",defSets:3,ex:[
+        {t:"push",n:"Cable Tricep Pushdown"},
+        {t:"pull",n:"DB Bicep Curl"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 12",defSets:3,ex:[
+        {t:"push",n:"Dips"},
+        {t:"pull",n:"Weighted Back Hyperextension"}
+      ]},
+      {lbl:"SS 5",reps:"2 × 10",defSets:2,note:"Power finisher — explosive intent",ex:[
+        {t:"power",n:"Medicine Ball Chest Throw"},
+        {t:"power",n:"KB Swing"}
+      ]}
+    ]
+  },
+  {
+    id:"d2", type:"lower", short:"Lower A",
+    title:"Lower A — Squat / Hip Hinge",
+    sub:"Quads · Hamstrings · Glutes",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 8",defSets:4,note:"Primary strength block",ex:[
+        {t:"lower",n:"Barbell Back Squat"},
+        {t:"lower",n:"Romanian Deadlift"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 10",defSets:3,ex:[
+        {t:"lower",n:"DB Walking Lunge"},
+        {t:"lower",n:"Machine Seated Leg Curl"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12",defSets:3,ex:[
+        {t:"lower",n:"Leg Extension"},
+        {t:"lower",n:"Lying Leg Curl"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 12",defSets:3,ex:[
+        {t:"lower",n:"Leg Press"},
+        {t:"lower",n:"Barbell Hip Thrust"}
+      ]},
+      {lbl:"SS 5",reps:"3 × 5",defSets:3,note:"Power finisher — full recovery between reps",ex:[
+        {t:"power",n:"Box Jump"},
+        {t:"power",n:"Broad Jump"}
+      ]}
+    ]
+  },
+  {
+    id:"d3", type:"upper", short:"Upper B",
+    title:"Upper B — Vertical Push / Pull",
+    sub:"Shoulders · Lats · Arms",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 6–8",defSets:4,note:"Primary strength block",ex:[
+        {t:"push",n:"Barbell Military Press"},
+        {t:"pull",n:"Weighted Pull-Up"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 10",defSets:3,ex:[
+        {t:"push",n:"DB Shoulder Press"},
+        {t:"pull",n:"Cable Lat Pulldown"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12",defSets:3,ex:[
+        {t:"push",n:"DB Lateral Raise"},
+        {t:"pull",n:"Cable Rope Face Pull"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 10",defSets:3,ex:[
+        {t:"push",n:"Plate Push-Ups"},
+        {t:"pull",n:"Barbell Bent Over Row"}
+      ]},
+      {lbl:"SS 5",reps:"3 rounds",defSets:3,note:"Loaded carry + scapular finisher",ex:[
+        {t:"power",n:"Farmer Carry 40 m"},
+        {t:"pull",n:"Y Raise (Band or DB)"}
+      ]}
+    ]
+  },
+  {
+    id:"d4", type:"lower", short:"Lower B",
+    title:"Lower B — Hip-Dominant / Single-Leg",
+    sub:"Glutes · Hamstrings · Adductors",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 10",defSets:4,note:"Primary strength block",ex:[
+        {t:"lower",n:"Barbell Hip Thrust"},
+        {t:"lower",n:"Bulgarian Split Squat"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 10 ea",defSets:3,ex:[
+        {t:"lower",n:"DB Romanian Deadlift"},
+        {t:"lower",n:"DB Reverse Lunge"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12",defSets:3,ex:[
+        {t:"lower",n:"Hip Adductor Machine"},
+        {t:"lower",n:"Hip Abductor Machine"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 12",defSets:3,ex:[
+        {t:"lower",n:"Leg Curl"},
+        {t:"lower",n:"Leg Extension"}
+      ]},
+      {lbl:"SS 5",reps:"3 × 10 ea",defSets:3,note:"Stability finisher",ex:[
+        {t:"core",n:"Airplane (Single-Leg Deadlift Balance)"},
+        {t:"lower",n:"Lateral Lunge"}
+      ]}
+    ]
+  },
+  {
+    id:"d5", type:"upper", short:"Upper C",
+    title:"Upper C — Max Strength",
+    sub:"Chest · Back · Shoulders (heavy)",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 5",defSets:4,note:"Max strength — heavier load, full 2-min rest",ex:[
+        {t:"push",n:"Bench Press (Heavy 5 RM)"},
+        {t:"pull",n:"Weighted Pull-Up (Heavy 5 RM)"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 6",defSets:3,ex:[
+        {t:"push",n:"Barbell Military Press"},
+        {t:"pull",n:"Barbell Bent Over Row"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12",defSets:3,ex:[
+        {t:"push",n:"Cable Tricep Pushdown"},
+        {t:"pull",n:"DB Bicep Curl"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 12 + 10",defSets:3,ex:[
+        {t:"push",n:"Dips"},
+        {t:"core",n:"Crawl Shoulder Tap"}
+      ]},
+      {lbl:"SS 5",reps:"2 rounds",defSets:2,note:"Power finisher (~20 min into session for PAP)",ex:[
+        {t:"power",n:"KB Swing"},
+        {t:"power",n:"Med Ball Overhead Slam"}
+      ]}
+    ]
+  },
+  {
+    id:"d6", type:"lower", short:"Lower C",
+    title:"Lower C — Max Strength + Core",
+    sub:"Legs · Core · Power",
+    ss:[
+      {lbl:"SS 1",reps:"4 × 5",defSets:4,note:"Max strength — heavier load",ex:[
+        {t:"lower",n:"Barbell Back Squat (Heavy 5 RM)"},
+        {t:"lower",n:"Romanian Deadlift (Heavy 5 RM)"}
+      ]},
+      {lbl:"SS 2",reps:"3 × 10 + 12",defSets:3,ex:[
+        {t:"lower",n:"Leg Press"},
+        {t:"lower",n:"Barbell Hip Thrust"}
+      ]},
+      {lbl:"SS 3",reps:"3 × 12 + 10",defSets:3,ex:[
+        {t:"lower",n:"Hip Abductor Machine"},
+        {t:"core",n:"Airplane Balance"}
+      ]},
+      {lbl:"SS 4",reps:"3 × 15 + 20",defSets:3,note:"Core — endurance block",ex:[
+        {t:"core",n:"DB Raise Crunch"},
+        {t:"core",n:"Plate Russian Twist"}
+      ]},
+      {lbl:"SS 5",reps:"3 × 5",defSets:3,note:"Power finisher",ex:[
+        {t:"power",n:"Box Jump"},
+        {t:"power",n:"Broad Jump / Catch Squat"}
+      ]}
+    ]
   }
-  return sess.setCount[k];
-}
-function getSetData(sess,ssIdx,exIdx,setIdx){
-  const k=`${ssIdx}-${exIdx}-${setIdx}`;
-  if(!sess.sets[k]) sess.sets[k]={weight:"",reps:"",done:false};
-  return sess.sets[k];
-}
-function countDone(sess,day){
-  let done=0,total=0;
-  day.ss.forEach((_,si)=>_.ex.forEach((__,ei)=>{
-    const n=getSetCount(sess,si,ei); total+=n;
-    for(let i=0;i<n;i++) if(getSetData(sess,si,ei,i).done) done++;
-  }));
-  return {done,total};
+];
+
+// ════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════
+const TK = "wt_theme";
+let currentUser = null;
+let S = { sessions:{}, config:{} };   // local mirror
+let activeDay = null;
+let currentShareSession = null;
+let calYear, calMonth;
+
+// per-session UI state (not persisted)
+const ssCollapsed = {};   // key: "d1_ss0" => bool
+let dragSrc = null;
+
+// ════════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════════
+const $ = id => document.getElementById(id);
+const todayKey = () => { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; };
+
+function toast(msg, ms=2200){
+  const el=$("toast");
+  el.textContent=msg;el.classList.add("show");
+  setTimeout(()=>el.classList.remove("show"),ms);
 }
 
-/* ═══════════════ THEME ═══════════════ */
+function showSaveIndicator(){
+  const el=$("save-indicator");
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove("show"),2000);
+}
+
+// ════════════════════════════════════════════════
+// THEME
+// ════════════════════════════════════════════════
 function applyTheme(t){
   document.documentElement.setAttribute("data-theme",t);
-  document.getElementById("theme-btn").textContent = t==="dark" ? "☀️" : "🌙";
-  localStorage.setItem(THEME_KEY,t);
+  $("theme-btn").textContent = t==="dark"?"☀️":"🌙";
+  try{localStorage.setItem(TK,t);}catch(e){}
 }
 function toggleTheme(){
-  const cur = document.documentElement.getAttribute("data-theme");
-  applyTheme(cur==="dark"?"light":"dark");
+  applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
 }
-// Load saved theme on startup
-applyTheme(localStorage.getItem(THEME_KEY)||"dark");
+(()=>{
+  let t="dark";
+  try{t=localStorage.getItem(TK)||"dark";}catch(e){}
+  applyTheme(t);
+})();
 
-/* ═══════════════ NAVIGATION ═══════════════ */
-let currentScreen="home", currentDayId=null, reorderMode=false;
-let calViewDate=new Date(), calSelectedDate=null;
-let timerInterval=null, timerLeft=120, timerTotal=120;
+// ════════════════════════════════════════════════
+// CALENDAR NAV ICON
+// ════════════════════════════════════════════════
+function updateCalNavIcon(){
+  const n=new Date();
+  const mo=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  $("cal-icon-mo").textContent=mo[n.getMonth()];
+  $("cal-icon-d").textContent=n.getDate();
+}
+updateCalNavIcon();
+(()=>{
+  const n=new Date();
+  const msToMid=+new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;
+  setTimeout(()=>{updateCalNavIcon();setInterval(updateCalNavIcon,86400000);},msToMid);
+})();
 
-function setScreen(id){
+// ════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════
+function navTo(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  document.getElementById(id+"-screen").classList.add("active");
-  currentScreen=id;
-  document.querySelectorAll(".bnav-btn").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  $(`screen-${name}`).classList.add("active");
+  $(`nav-${name}`).classList.add("active");
+  $("header-title").textContent = name==="home"?"Workout Tracker":name==="calendar"?"Log":"Profile";
+  $("share-btn").style.display = (name==="home"||name==="workout")?"inline-flex":"none";
+  if(name==="calendar") renderCalendar();
+  if(name==="profile") renderProfile();
 }
 
-function goHome(){
-  setScreen("home");
-  document.getElementById("nav-home").classList.add("active");
-  document.getElementById("back-btn").classList.remove("show");
-  document.getElementById("reorder-btn").classList.add("hidden");
-  document.getElementById("reorder-btn").classList.remove("active");
-  document.getElementById("hdr-title").textContent="Workout Tracker";
-  document.getElementById("hdr-sub").textContent="";
-  reorderMode=false;
+// ════════════════════════════════════════════════
+// HOME — day grid
+// ════════════════════════════════════════════════
+function renderHome(){
+  const grid = $("day-grid");
+  grid.innerHTML = "";
+  PLAN.forEach(d=>{
+    const done = isDayDoneToday(d.id);
+    const card = document.createElement("div");
+    card.className = "day-card"+(done?" done":"");
+    card.innerHTML = `
+      <div class="day-label">${d.type==="upper"?"Upper Body":"Lower Body"}</div>
+      <div class="day-title">${d.short}</div>
+      <div class="day-sub">${d.sub}</div>
+      ${done?`<div class="done-badge">✅</div>`:""}
+      <div class="sets-preview">${d.ss.map((_,i)=>`<div class="set-dot${done?" done":""}"></div>`).join("")}</div>
+    `;
+    card.onclick = ()=>openWorkout(d.id);
+    grid.appendChild(card);
+  });
+}
+
+function isDayDoneToday(dayId){
+  const key = todayKey()+"_"+dayId;
+  return S.sessions[key]?.completed===true;
+}
+
+// ════════════════════════════════════════════════
+// WORKOUT VIEW
+// ════════════════════════════════════════════════
+function openWorkout(dayId){
+  activeDay = dayId;
+  const d = PLAN.find(x=>x.id===dayId);
+  $("w-title").textContent = d.title;
+  $("w-sub").textContent   = d.sub;
+  renderWorkoutBody(d);
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $("screen-workout").classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  $("header-title").textContent = d.short;
+  $("share-btn").style.display = "inline-flex";
+  currentShareSession = todayKey()+"_"+dayId;
+  window.scrollTo(0,0);
+}
+
+function showHome(){
+  navTo("home");
+  activeDay=null;
+  currentShareSession=null;
   renderHome();
 }
 
-function openDay(dayId){
-  currentDayId=dayId; reorderMode=false;
-  const day=PLAN.find(d=>d.id===dayId);
-  setScreen("day");
-  document.getElementById("back-btn").classList.add("show");
-  document.getElementById("reorder-btn").classList.remove("hidden","active");
-  document.getElementById("reorder-btn").textContent="Reorder";
-  document.getElementById("hdr-title").textContent=day.short;
-  document.getElementById("hdr-sub").textContent=day.sub;
-  renderDay();
+function getSession(dayId){
+  const key = todayKey()+"_"+dayId;
+  if(!S.sessions[key]) S.sessions[key]={sets:{},completed:false};
+  return S.sessions[key];
 }
 
-function goCalendar(){
-  setScreen("calendar");
-  document.getElementById("nav-calendar").classList.add("active");
-  document.getElementById("back-btn").classList.remove("show");
-  document.getElementById("reorder-btn").classList.add("hidden");
-  document.getElementById("hdr-title").textContent="Calendar";
-  document.getElementById("hdr-sub").textContent="";
-  calViewDate=new Date(); calSelectedDate=today();
-  renderCalendar();
+function getSets(dayId){
+  const d = PLAN.find(x=>x.id===dayId);
+  const cfg = S.config[dayId];
+  if(!cfg) return d.ss.map(ss=>ss.defSets);
+  return d.ss.map((ss,i)=>cfg.setCounts?.[i]??ss.defSets);
 }
 
-function goProgress(){
-  setScreen("progress");
-  document.getElementById("nav-progress").classList.add("active");
-  document.getElementById("back-btn").classList.remove("show");
-  document.getElementById("reorder-btn").classList.add("hidden");
-  document.getElementById("hdr-title").textContent="Progress";
-  document.getElementById("hdr-sub").textContent="";
-  renderProgress();
-}
+function renderWorkoutBody(d){
+  const body = $("w-body");
+  body.innerHTML="";
+  const setCounts = getSets(d.id);
+  const cfg = S.config[d.id] || {};
+  const order = cfg.order || d.ss.map((_,i)=>i);
 
-function goTimer(){
-  setScreen("timer");
-  document.getElementById("back-btn").classList.add("show");
-  document.getElementById("reorder-btn").classList.add("hidden");
-  document.getElementById("hdr-title").textContent="Rest Timer";
-  document.getElementById("hdr-sub").textContent="";
-  timerLeft=120; timerTotal=120;
-  document.getElementById("t-skip").textContent="Done resting →";
-  clearInterval(timerInterval);
-  updateTimerUI();
-  timerInterval=setInterval(()=>{
-    timerLeft--;
-    updateTimerUI();
-    if(timerLeft<=0){
-      clearInterval(timerInterval);
-      if(navigator.vibrate) navigator.vibrate([200,100,200,100,200]);
-      document.getElementById("t-skip").textContent="Let's go! →";
-    }
-  },1000);
-}
+  order.forEach((ssIdx,pos)=>{
+    const ss = d.ss[ssIdx];
+    const colKey = `${d.id}_ss${ssIdx}`;
+    const collapsed = ssCollapsed[colKey]||false;
+    const nSets = setCounts[ssIdx];
 
-function updateTimerUI(){
-  const m=Math.floor(timerLeft/60),s=timerLeft%60;
-  const lbl=`${m}:${s.toString().padStart(2,"0")}`;
-  document.getElementById("t-num").textContent=lbl;
-  document.getElementById("t-label").textContent=`Rest — ${lbl}`;
-  document.getElementById("t-arc").style.strokeDashoffset=565*(1-timerLeft/timerTotal);
-  document.getElementById("t-arc").className=timerLeft<=10?"urgent":timerLeft<=30?"warn":"";
-}
+    const block = document.createElement("div");
+    block.className = "ss-block"+(collapsed?" collapsed":"");
+    block.dataset.ssIdx = ssIdx;
+    block.dataset.pos = pos;
 
-/* ═══════════════ HOME ═══════════════ */
-const TYPE_LABEL={upper:"Upper",lower:"Lower",push:"Push",pull:"Pull",legs:"Legs"};
+    // header
+    const hdr = document.createElement("div");
+    hdr.className="ss-header";
+    hdr.innerHTML=`<span class="ss-label">${ss.lbl}</span><span class="ss-reps">${ss.reps}</span><span class="ss-chevron">▾</span>`;
+    hdr.onclick=()=>{
+      ssCollapsed[colKey]=!collapsed;
+      renderWorkoutBody(d);
+    };
+    block.appendChild(hdr);
 
-function renderHome(){
-  const t=today();
-  // Routine switcher
-  document.getElementById("routine-switch").innerHTML=ROUTINE_ORDER.map(rid=>{
-    const r=ROUTINES[rid], active=rid===S.routine;
-    return `<button class="rs-btn ${active?"active":""}" onclick="setRoutine('${rid}')">
-      <span class="rs-name">${r.name}</span>
-      <span class="rs-meta">${active?"Active · "+r.meta:r.meta}</span>
-    </button>`;
-  }).join("");
+    // body
+    const bdy = document.createElement("div");
+    bdy.className="ss-body";
 
-  // Quick strip — 2×3 grid, no day labels
-  document.getElementById("quick-strip").innerHTML=PLAN.map(d=>{
-    const sess=getSession(d.id,t);
-    const {done,total}=countDone(sess,d);
-    const isDone=done>0&&done>=total;
-    return `<div class="qs-card ${d.type}${isDone?" done":""}" onclick="openDay('${d.id}')">
-      <span class="qs-type">${TYPE_LABEL[d.type]||d.type}</span>
-      <span class="qs-name">${d.short.split(" ")[1]}</span>
-    </div>`;
-  }).join("");
-
-  document.getElementById("day-list").innerHTML=PLAN.map(d=>{
-    const sess=getSession(d.id,t);
-    const {done,total}=countDone(sess,d);
-    const pct=total>0?Math.round(done/total*100):0;
-    const isDone=pct===100, isPartial=pct>0&&!isDone;
-    return `<div class="day-card ${d.type}" onclick="openDay('${d.id}')">
-      <div class="dc-num">${d.day}</div>
-      <div class="dc-info">
-        <div class="dc-name">${d.title}</div>
-        <div class="dc-sub">${d.sub}</div>
-      </div>
-      <div class="dc-right">
-        <div class="dc-pct ${isDone?"done":isPartial?"partial":""}">${isDone?"✓ Done":isPartial?pct+"%":""}</div>
-        <div class="prog-bar"><div class="prog-fill ${isDone?"complete":d.type}" style="width:${pct}%"></div></div>
-      </div>
-      <span class="dc-chev">›</span>
-    </div>`;
-  }).join("");
-}
-
-/* ═══════════════ DAY DETAIL ═══════════════ */
-function renderDay(){
-  const day=PLAN.find(d=>d.id===currentDayId);
-  const cfg=getDayConfig(currentDayId);
-  const sess=getSession(currentDayId,today());
-  const {done,total}=countDone(sess,day);
-  const pct=total>0?Math.round(done/total*100):0;
-
-  let html=`<div class="dd-top">
-    <div class="dd-prog-bar"><div class="dd-prog-fill" style="width:${pct}%"></div></div>
-    <div class="dd-prog-label">${done} of ${total} sets — ${pct}%</div>
-    <div class="warmup-bar">🔥 Warmup: 5-min mobility circuit + 3-min bike</div>
-  </div>`;
-
-  cfg.ssOrder.forEach((origIdx,dispIdx)=>{
-    const ss=day.ss[origIdx];
-    const ssDone=ss.ex.reduce((a,_,ei)=>{
-      let c=0; const n=getSetCount(sess,origIdx,ei);
-      for(let i=0;i<n;i++) if(getSetData(sess,origIdx,ei,i).done) c++;
-      return a+c;
-    },0);
-    const ssTotal=ss.ex.reduce((a,_,ei)=>a+getSetCount(sess,origIdx,ei),0);
-
-    html+=`<div class="ss-block">
-      <div class="ss-hdr">
-        <span class="ss-label">${ss.lbl}</span>
-        <span class="ss-reps">${ss.reps}</span>
-        <span class="ss-done-count" style="opacity:${ssDone>0?1:0}">${ssDone}/${ssTotal}</span>
-        <div class="reorder-btns ${reorderMode?"show":""}">
-          <button class="ro-btn" ${dispIdx===0?"disabled":""} onclick="moveSS(${dispIdx},-1)">↑</button>
-          <button class="ro-btn" ${dispIdx===cfg.ssOrder.length-1?"disabled":""} onclick="moveSS(${dispIdx},1)">↓</button>
-        </div>
-      </div>`;
-
+    // exercises
     ss.ex.forEach((ex,exIdx)=>{
-      const setCount=getSetCount(sess,origIdx,exIdx);
-      const exDone=Array.from({length:setCount},(_,i)=>getSetData(sess,origIdx,exIdx,i).done).filter(Boolean).length;
-      const isOpen=sess._open&&sess._open[`${origIdx}-${exIdx}`];
-      const summaryColor=exDone===setCount&&exDone>0?"var(--green)":"var(--text2)";
+      const row = document.createElement("div");
+      row.className="ex-row";
+      row.draggable=true;
+      row.dataset.ssIdx=ssIdx;
+      row.dataset.exIdx=exIdx;
 
-      html+=`<div class="ex-item">
-        <div class="ex-row-hdr" onclick="toggleEx(${origIdx},${exIdx})">
-          <span class="ex-tag ${ex.t}">${ex.t}</span>
-          <span class="ex-name">${ex.n}</span>
-          <span class="ex-summary" style="color:${summaryColor}">${exDone===setCount&&exDone>0?"✓ "+setCount+" sets":exDone>0?exDone+"/"+setCount:setCount+" sets"}</span>
-          <span class="ex-chevron ${isOpen?"open":""}">›</span>
-        </div>
-        <div class="ex-sets ${isOpen?"open":""}">`;
+      const top = document.createElement("div");
+      top.className="ex-top";
+      top.innerHTML=`<span class="ex-type-pill ${ex.t}">${ex.t}</span><span class="ex-name">${ex.n}</span>`;
+      row.appendChild(top);
 
-      for(let si=0;si<setCount;si++){
-        const sd=getSetData(sess,origIdx,exIdx,si);
-        html+=`<div class="set-row">
-          <span class="set-num">Set ${si+1}</span>
-          <input class="set-input set-weight" type="number" inputmode="decimal" min="0" step="0.5"
-            placeholder="kg" value="${sd.weight}"
-            onchange="setWeight(${origIdx},${exIdx},${si},this.value)">
-          <span class="set-unit">kg</span>
-          <span class="set-x">×</span>
-          <input class="set-input set-reps" type="number" inputmode="numeric" min="1"
-            placeholder="reps" value="${sd.reps}"
-            onchange="setReps(${origIdx},${exIdx},${si},this.value)">
-          <div class="set-dot ${sd.done?"done":""}" onclick="toggleSet(${origIdx},${exIdx},${si})"></div>
-        </div>`;
+      // set entries
+      const sRow = document.createElement("div");
+      sRow.className="sets-row";
+
+      // set count ctrl
+      const ctrl = document.createElement("div");
+      ctrl.className="sets-ctrl";
+      ctrl.innerHTML=`<button onclick="changeSets('${d.id}',${ssIdx},-1)">−</button><span>${nSets} sets</span><button onclick="changeSets('${d.id}',${ssIdx},+1)">+</button>`;
+      sRow.appendChild(ctrl);
+
+      // per-set inputs
+      const entries = document.createElement("div");
+      entries.className="set-entries";
+      const sess = getSession(d.id);
+      const sessKey = `ss${ssIdx}_ex${exIdx}`;
+      if(!sess.sets[sessKey]) sess.sets[sessKey]=[];
+      for(let si=0;si<nSets;si++){
+        const e = document.createElement("div");
+        e.className="set-entry";
+        const sv = sess.sets[sessKey][si]||{};
+        e.innerHTML=`
+          <label>Set ${si+1}</label>
+          <input type="number" placeholder="kg" value="${sv.kg||""}" min="0" step="0.5" data-field="kg" data-si="${si}" data-ssk="${sessKey}" data-day="${d.id}">
+          <input type="number" placeholder="reps" value="${sv.reps||""}" min="0" data-field="reps" data-si="${si}" data-ssk="${sessKey}" data-day="${d.id}">
+        `;
+        entries.appendChild(e);
       }
-
-      html+=`<div class="set-actions">
-          <button class="set-adj" onclick="adjustSets(${origIdx},${exIdx},-1)">− Set</button>
-          <button class="set-rest" onclick="goTimer()">⏱ Rest 2 min</button>
-          <button class="set-adj" onclick="adjustSets(${origIdx},${exIdx},1)">+ Set</button>
-        </div>
-        </div></div>`;
+      sRow.appendChild(entries);
+      row.appendChild(sRow);
+      bdy.appendChild(row);
     });
-    html+=`</div>`;
+
+    // note
+    if(ss.note){
+      const noteEl = document.createElement("div");
+      noteEl.style="padding:6px 14px 10px;font-size:11px;color:var(--muted);font-style:italic;";
+      noteEl.textContent="💡 "+ss.note;
+      bdy.appendChild(noteEl);
+    }
+
+    block.appendChild(bdy);
+
+    // drag-to-reorder (ss blocks)
+    block.addEventListener("dragstart",e=>{
+      dragSrc={dayId:d.id,pos};
+      e.dataTransfer.effectAllowed="move";
+    });
+    block.addEventListener("dragover",e=>{e.preventDefault();e.dataTransfer.dropEffect="move";});
+    block.addEventListener("drop",e=>{
+      e.preventDefault();
+      if(!dragSrc||dragSrc.dayId!==d.id) return;
+      const cfg2 = S.config[d.id]||{};
+      const ord = cfg2.order||d.ss.map((_,i)=>i);
+      const arr = [...ord];
+      const [moved] = arr.splice(dragSrc.pos,1);
+      arr.splice(pos,0,moved);
+      if(!S.config[d.id]) S.config[d.id]={};
+      S.config[d.id].order=arr;
+      saveConfig(d.id);
+      renderWorkoutBody(d);
+    });
+
+    body.appendChild(block);
   });
 
-  document.getElementById("day-detail").innerHTML=html;
+  // input delegation
+  body.addEventListener("input",e=>{
+    const inp=e.target;
+    if(!inp.dataset.field) return;
+    const {field,si,ssk,day}=inp.dataset;
+    const sess2 = getSession(day);
+    if(!sess2.sets[ssk]) sess2.sets[ssk]=[];
+    if(!sess2.sets[ssk][+si]) sess2.sets[ssk][+si]={};
+    sess2.sets[ssk][+si][field]=inp.value;
+    saveSession(day);
+  },{once:false});
 }
 
-function toggleEx(ssIdx,exIdx){
-  const sess=getSession(currentDayId,today());
-  if(!sess._open) sess._open={};
-  const k=`${ssIdx}-${exIdx}`; sess._open[k]=!sess._open[k]; save(); renderDay();
-}
-function toggleSet(ssIdx,exIdx,setIdx){
-  const sess=getSession(currentDayId,today());
-  const sd=getSetData(sess,ssIdx,exIdx,setIdx); sd.done=!sd.done; save();
-  if(navigator.vibrate) navigator.vibrate(25);
-  renderDay();
-}
-function setWeight(ssIdx,exIdx,setIdx,val){ const sess=getSession(currentDayId,today()); getSetData(sess,ssIdx,exIdx,setIdx).weight=val; save(); }
-function setReps(ssIdx,exIdx,setIdx,val){  const sess=getSession(currentDayId,today()); getSetData(sess,ssIdx,exIdx,setIdx).reps=val;   save(); }
-function adjustSets(ssIdx,exIdx,delta){
-  const sess=getSession(currentDayId,today());
-  const k=`${ssIdx}-${exIdx}`;
-  const ex=findDay(currentDayId).ss[ssIdx].ex[exIdx];
-  const base=(ex && ex.sets!=null)?ex.sets:findDay(currentDayId).ss[ssIdx].defSets;
-  sess.setCount[k]=Math.max(1,Math.min(8,(sess.setCount[k]||base)+delta));
-  save(); renderDay();
-}
-function moveSS(dispIdx,dir){
-  const cfg=getDayConfig(currentDayId);
-  const ni=dispIdx+dir;
-  if(ni<0||ni>=cfg.ssOrder.length) return;
-  [cfg.ssOrder[dispIdx],cfg.ssOrder[ni]]=[cfg.ssOrder[ni],cfg.ssOrder[dispIdx]];
-  save(); renderDay();
+function changeSets(dayId, ssIdx, delta){
+  const d = PLAN.find(x=>x.id===dayId);
+  if(!S.config[dayId]) S.config[dayId]={};
+  const cfg = S.config[dayId];
+  if(!cfg.setCounts) cfg.setCounts=d.ss.map(ss=>ss.defSets);
+  cfg.setCounts[ssIdx] = Math.max(1, Math.min(6, (cfg.setCounts[ssIdx]||d.ss[ssIdx].defSets)+delta));
+  saveConfig(dayId);
+  renderWorkoutBody(d);
 }
 
-/* ═══════════════ CALENDAR ═══════════════ */
-function renderCalendar(){
-  const y=calViewDate.getFullYear(), m=calViewDate.getMonth();
-  document.getElementById("cal-month-label").textContent=calViewDate.toLocaleDateString("en-US",{month:"long",year:"numeric"});
-  const firstDay=new Date(y,m,1).getDay();
-  const daysInMonth=new Date(y,m+1,0).getDate();
-  const todayStr=today();
+function finishWorkout(){
+  if(!activeDay) return;
+  const sess = getSession(activeDay);
+  sess.completed=true;
+  sess.completedAt=new Date().toISOString();
+  saveSession(activeDay);
+  toast("Session complete! 🎉");
+  setTimeout(()=>showHome(),600);
+}
 
-  let html=["Su","Mo","Tu","We","Th","Fr","Sa"].map(d=>`<div class="cal-dow">${d}</div>`).join("");
-  for(let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+// ════════════════════════════════════════════════
+// FIRESTORE — debounced saves
+// ════════════════════════════════════════════════
+const timers={};
+function debounce(key,fn,ms=1500){
+  clearTimeout(timers[key]);
+  timers[key]=setTimeout(fn,ms);
+}
 
-  for(let d=1;d<=daysInMonth;d++){
-    const ds=`${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
-    const sess=Object.values(S.sessions).filter(s=>s.date===ds);
-    const hasW=sess.length>0;
-    const wType=hasW?(findDay(sess[0].dayId)||{}).type||"":"";
-    const isTod=ds===todayStr, isSel=ds===calSelectedDate;
-    html+=`<div class="cal-day ${hasW?"has-workout":""} ${wType} ${isTod?"today":""} ${isSel?"selected":""}"
-      onclick="selectCalDate('${ds}')">
-      <span class="cal-dn" style="font-size:13px">${d}</span>
-      ${hasW?`<div class="cal-dot"></div>`:""}
-    </div>`;
+function userRef(){
+  if(!currentUser) return null;
+  return db.collection("users").doc(currentUser.uid);
+}
+
+function saveSession(dayId){
+  const key=todayKey()+"_"+dayId;
+  debounce("sess_"+key,()=>{
+    const ref=userRef();
+    if(ref){
+      ref.collection("sessions").doc(key).set(S.sessions[key]).catch(console.error);
+      showSaveIndicator();
+    }
+  },1500);
+}
+
+function saveConfig(dayId){
+  debounce("cfg_"+dayId,()=>{
+    const ref=userRef();
+    if(ref){
+      ref.collection("config").doc(dayId).set(S.config[dayId]||{}).catch(console.error);
+    }
+  },1500);
+}
+
+async function loadUserData(){
+  const ref=userRef();
+  if(!ref) return;
+  try{
+    // sessions
+    const sess=await ref.collection("sessions").get();
+    sess.forEach(doc=>{ S.sessions[doc.id]=doc.data(); });
+    // config
+    const cfgs=await ref.collection("config").get();
+    cfgs.forEach(doc=>{ S.config[doc.id]=doc.data(); });
+    renderHome();
+  } catch(e){ console.error(e); }
+}
+
+// ════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════
+let authMode="login"; // "login"|"register"
+
+auth.onAuthStateChanged(user=>{
+  currentUser=user;
+  if(user){
+    S={sessions:{},config:{}};
+    loadUserData();
+    renderHome();
+    if($("screen-profile").classList.contains("active")) renderProfile();
+  } else {
+    renderHome();
+    if($("screen-profile").classList.contains("active")) renderProfile();
   }
-  document.getElementById("cal-grid").innerHTML=html;
-  renderCalLog(calSelectedDate);
-}
-
-function selectCalDate(ds){ calSelectedDate=ds; renderCalendar(); }
-
-function renderCalLog(ds){
-  const titleEl=document.getElementById("cal-log-title");
-  const logEl=document.getElementById("cal-log");
-  if(!ds){ titleEl.textContent=""; logEl.innerHTML=""; return; }
-  const d=new Date(ds+"T00:00:00");
-  titleEl.textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric",year:"numeric"});
-  const sessions=Object.values(S.sessions).filter(s=>s.date===ds);
-  if(!sessions.length){ logEl.innerHTML=`<div class="cal-empty">No workout logged on this day.</div>`; return; }
-  let html="";
-  sessions.forEach(sess=>{
-    const day=findDay(sess.dayId); if(!day) return;
-    const cfg=getDayConfig(sess.dayId);
-    const {done,total}=countDone(sess,day);
-    html+=`<div class="cal-entry">
-      <div class="cal-entry-hdr">
-        <span class="cal-entry-day">${day.short}</span>
-        <span style="font-size:12px;color:${done===total?"var(--green)":"var(--amber)"}">${done}/${total} sets</span>
-      </div>`;
-    cfg.ssOrder.forEach(oi=>{
-      const ss=day.ss[oi];
-      html+=`<div class="cal-entry-ss"><div class="cal-entry-ss-name">${ss.lbl}</div>`;
-      ss.ex.forEach((ex,ei)=>{
-        const n=getSetCount(sess,oi,ei);
-        const doneData=[]; for(let i=0;i<n;i++){const sd=getSetData(sess,oi,ei,i);if(sd.done)doneData.push(sd);}
-        if(!doneData.length) return;
-        const summary=doneData.map(s=>s.weight&&s.reps?`${s.weight}kg×${s.reps}`:s.weight?`${s.weight}kg`:s.reps?`×${s.reps}`:"✓").join("  ");
-        html+=`<div class="cal-entry-ex">
-          <span class="ex-tag ${ex.t}" style="font-size:9px;padding:1px 5px">${ex.t}</span>
-          <span style="flex:1;font-size:12px">${ex.n}</span>
-          <span class="cal-sets-inline">${summary}</span>
-        </div>`;
-      });
-      html+=`</div>`;
-    });
-    html+=`</div>`;
-  });
-  logEl.innerHTML=html;
-}
-
-/* ═══════════════ PROGRESS ═══════════════ */
-function renderProgress(){
-  const t=today();
-  let totalSessions=Object.keys(S.sessions).length, totalWeight=0;
-  Object.values(S.sessions).forEach(sess=>Object.values(sess.sets).forEach(sd=>{
-    if(sd.done&&sd.weight) totalWeight+=parseFloat(sd.weight)||0;
-  }));
-  let totalDone=0,totalAll=0;
-
-  let html=`<div class="stat-grid">
-    <div class="stat-cell"><div class="stat-val">${totalSessions}</div><div class="stat-lbl">Sessions logged</div></div>
-    <div class="stat-cell"><div class="stat-val">${totalWeight>999?Math.round(totalWeight/100)/10+"t":Math.round(totalWeight)+"kg"}</div><div class="stat-lbl">Total weight lifted</div></div>
-  </div>
-  <div class="prog-card"><div class="prog-card-title">Today's progress</div>`;
-
-  PLAN.forEach(d=>{
-    const sess=getSession(d.id,t);
-    const {done,total}=countDone(sess,d);
-    totalDone+=done; totalAll+=total;
-    const pct=total>0?Math.round(done/total*100):0;
-    const tvar={upper:"--blue",lower:"--amber",push:"--push",pull:"--pull",legs:"--amber"}[d.type]||"--blue";
-    html+=`<div class="prog-row">
-      <div class="prog-row-top"><span class="prog-row-name">${d.short}</span><span class="prog-row-val">${done}/${total}</span></div>
-      <div class="prog-bar2"><div class="prog-fill2" style="width:${pct}%;background:${pct===100?"var(--green)":"var("+tvar+")"}"></div></div>
-    </div>`;
-  });
-
-  const wp=totalAll>0?Math.round(totalDone/totalAll*100):0;
-  html+=`</div>
-  <div class="prog-card" style="text-align:center">
-    <div class="prog-card-title">Overall today</div>
-    <div style="font-size:52px;font-weight:300;padding:8px 0">${wp}%</div>
-    <div style="font-size:12px;color:var(--text2)">${totalDone} of ${totalAll} sets across all workouts</div>
-  </div>
-  <button onclick="if(confirm('Reset ALL progress and history?')){S={config:{},sessions:{},routine:S.routine};save();renderProgress();renderHome();}"
-    style="width:100%;padding:13px;background:var(--bg2);border:1px solid var(--border);color:var(--text3);border-radius:var(--r);font-size:13px;cursor:pointer">
-    Reset all data
-  </button>`;
-
-  document.getElementById("progress-screen").innerHTML=html;
-}
-
-/* ═══════════════ BUTTON WIRING ═══════════════ */
-document.getElementById("back-btn").addEventListener("click",()=>{
-  clearInterval(timerInterval);
-  if(currentScreen==="timer") openDay(currentDayId);
-  else goHome();
 });
-document.getElementById("reorder-btn").addEventListener("click",()=>{
-  reorderMode=!reorderMode;
-  const btn=document.getElementById("reorder-btn");
-  btn.textContent=reorderMode?"Done":"Reorder";
-  btn.classList.toggle("active",reorderMode);
-  renderDay();
-});
-document.getElementById("theme-btn").addEventListener("click", toggleTheme);
-document.getElementById("t-skip").addEventListener("click",()=>{ clearInterval(timerInterval); openDay(currentDayId); });
-document.getElementById("cal-prev").addEventListener("click",()=>{ calViewDate.setMonth(calViewDate.getMonth()-1); renderCalendar(); });
-document.getElementById("cal-next").addEventListener("click",()=>{ calViewDate.setMonth(calViewDate.getMonth()+1); renderCalendar(); });
 
-/* Service worker — auto-reloads the page once a new version activates */
-if("serviceWorker" in navigator){
-  const hadController = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register("sw.js").catch(()=>{});
-  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
-    // Only reload for an *update* (a controller already existed), never on first install
-    if(hadController && !window.__swReloaded){ window.__swReloaded=true; location.reload(); }
+async function getUsernameDoc(username){
+  const snap=await db.collection("usernames").doc(username.toLowerCase()).get();
+  return snap.exists?snap.data():null;
+}
+
+function renderAuthPanel(){
+  const panel=$("auth-panel");
+  panel.innerHTML=`
+    <div class="auth-wrap">
+      <h2>${authMode==="login"?"Welcome back":"Create account"}</h2>
+      <p>${authMode==="login"?"Log in to sync your workouts.":"Track your progress across devices."}</p>
+      <div class="field"><label>Username or Email</label><input id="auth-user" type="text" autocomplete="username" placeholder="john_doe or john@email.com"></div>
+      <div class="field"><label>Password</label><input id="auth-pass" type="password" autocomplete="${authMode==="login"?"current-password":"new-password"}" placeholder="••••••••"></div>
+      ${authMode==="register"?`<div class="field"><label>Display Name</label><input id="auth-name" type="text" placeholder="John"></div>`:""}
+      <div class="error-msg" id="auth-err"></div>
+      <button class="btn-primary" onclick="doAuth()">${authMode==="login"?"Log In":"Create Account"}</button>
+      ${authMode==="login"&&hasBiometric()?`<button class="btn-secondary" onclick="doBiometric()">🔒 Use Fingerprint / Face ID</button>`:""}
+      <div class="auth-toggle" onclick="toggleAuthMode()">${authMode==="login"?"Don't have an account? Register":"Already have an account? Log in"}</div>
+    </div>
+  `;
+}
+
+function toggleAuthMode(){
+  authMode=authMode==="login"?"register":"login";
+  renderAuthPanel();
+}
+
+async function doAuth(){
+  const userVal=$("auth-user").value.trim();
+  const pass=$("auth-pass").value;
+  const errEl=$("auth-err");
+  errEl.textContent="";
+  if(!userVal||!pass){ errEl.textContent="Please fill in all fields."; return; }
+
+  try{
+    let email=userVal;
+    if(!userVal.includes("@")){
+      // username lookup
+      const ud=await getUsernameDoc(userVal);
+      if(!ud){ errEl.textContent="Username not found."; return; }
+      email=ud.email;
+    }
+
+    if(authMode==="login"){
+      await auth.signInWithEmailAndPassword(email,pass);
+      toast("Logged in ✓");
+    } else {
+      const nameVal=$("auth-name")?.value.trim()||userVal;
+      const cred=await auth.createUserWithEmailAndPassword(email,pass);
+      await cred.user.updateProfile({displayName:nameVal});
+      // store username mapping
+      const uname=userVal.includes("@")?userVal.split("@")[0]:userVal;
+      await db.collection("usernames").doc(uname.toLowerCase()).set({email,uid:cred.user.uid});
+      await userRef().set({username:uname,displayName:nameVal,email,createdAt:new Date().toISOString()});
+      toast("Account created! ✓");
+    }
+    renderProfile();
+  } catch(e){
+    errEl.textContent=e.message.replace("Firebase: ","").replace(/\(auth\/.*?\)\./,"");
+  }
+}
+
+// ════════════════════════════════════════════════
+// BIOMETRICS (WebAuthn convenience)
+// ════════════════════════════════════════════════
+const BIO_KEY="wt_bio_cred";
+function hasBiometric(){
+  try{return !!localStorage.getItem(BIO_KEY);}catch(e){return false;}
+}
+function biometricEnabled(){return hasBiometric();}
+
+async function registerBiometric(){
+  if(!currentUser){toast("Log in first.");return;}
+  try{
+    const cred=await navigator.credentials.create({publicKey:{
+      challenge:new Uint8Array(32),
+      rp:{name:"Workout Tracker"},
+      user:{id:new TextEncoder().encode(currentUser.uid),name:currentUser.email,displayName:currentUser.displayName||currentUser.email},
+      pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+      authenticatorSelection:{userVerification:"preferred"},
+      timeout:60000
+    }});
+    const credId=btoa(String.fromCharCode(...new Uint8Array(cred.rawId)));
+    try{localStorage.setItem(BIO_KEY,JSON.stringify({credId,email:currentUser.email}));}catch(e){}
+    toast("Fingerprint saved ✓");
+    renderProfile();
+  } catch(e){ toast("Biometric setup failed: "+e.message); }
+}
+
+async function doBiometric(){
+  const stored=JSON.parse(localStorage.getItem(BIO_KEY)||"null");
+  if(!stored){toast("No biometric registered.");return;}
+  try{
+    await navigator.credentials.get({publicKey:{
+      challenge:new Uint8Array(32),
+      timeout:60000,
+      userVerification:"preferred",
+      allowCredentials:[{type:"public-key",id:new Uint8Array(atob(stored.credId).split("").map(c=>c.charCodeAt(0)))}]
+    }});
+    // If a session is still active Firebase stays signed in; otherwise prompt password
+    const u=auth.currentUser;
+    if(u){ toast("Biometric verified ✓"); renderProfile(); }
+    else { toast("Session expired — please log in with password."); }
+  } catch(e){ toast("Biometric failed: "+e.message); }
+}
+
+function removeBiometric(){
+  try{localStorage.removeItem(BIO_KEY);}catch(e){}
+  toast("Biometric removed.");
+  renderProfile();
+}
+
+// ════════════════════════════════════════════════
+// PROFILE RENDER
+// ════════════════════════════════════════════════
+function renderProfile(){
+  const user=auth.currentUser;
+  if(!user){
+    $("user-panel").style.display="none";
+    $("auth-panel").style.display="";
+    renderAuthPanel();
+    return;
+  }
+  $("auth-panel").style.display="none";
+  const panel=$("user-panel");
+  panel.style.display="flex";
+
+  // streak & total
+  const {streak,total}=calcStreak();
+  const initials=(user.displayName||user.email||"?").split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase();
+
+  panel.innerHTML=`
+    <div class="profile-avatar">${initials}</div>
+    <div class="profile-name">${user.displayName||"User"}</div>
+    <div class="profile-email">${user.email}</div>
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-lbl">Sessions</div></div>
+      <div class="stat-box"><div class="stat-num">${streak}🔥</div><div class="stat-lbl">Day streak</div></div>
+    </div>
+    <div class="card-title" style="margin-top:4px">Security</div>
+    <div class="biometric-row">
+      <span class="bio-icon">🔒</span>
+      <span>Fingerprint / Face ID</span>
+      ${biometricEnabled()
+        ?`<button class="btn-danger" style="width:auto;padding:6px 12px;font-size:12px" onclick="removeBiometric()">Remove</button>`
+        :`<button class="btn-secondary" style="width:auto;padding:6px 12px;font-size:12px" onclick="registerBiometric()">Set Up</button>`}
+    </div>
+    <button class="btn-secondary" onclick="doSignOut()">Sign Out</button>
+  `;
+}
+
+async function doSignOut(){
+  await auth.signOut();
+  S={sessions:{},config:{}};
+  renderHome();
+  renderProfile();
+  toast("Signed out.");
+}
+
+// ════════════════════════════════════════════════
+// STREAK CALC
+// ════════════════════════════════════════════════
+function calcStreak(){
+  const keys=Object.keys(S.sessions).filter(k=>S.sessions[k].completed);
+  const dates=[...new Set(keys.map(k=>k.split("_")[0]))].sort().reverse();
+  let streak=0,total=keys.length;
+  const today=todayKey();
+  let cur=today;
+  for(const d of dates){
+    if(d===cur){ streak++; const dt=new Date(cur); dt.setDate(dt.getDate()-1); cur=dt.toISOString().slice(0,10); }
+    else break;
+  }
+  return{streak,total};
+}
+
+// ════════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════════
+(()=>{ const n=new Date(); calYear=n.getFullYear(); calMonth=n.getMonth(); })();
+
+function calPrev(){ calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+function calNext(){ calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCalendar(); }
+
+function renderCalendar(){
+  const mo=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  $("cal-month-label").textContent=`${mo[calMonth]} ${calYear}`;
+  const grid=$("cal-grid");
+  grid.innerHTML=`<div class="cal-header-cell">Su</div><div class="cal-header-cell">Mo</div><div class="cal-header-cell">Tu</div><div class="cal-header-cell">We</div><div class="cal-header-cell">Th</div><div class="cal-header-cell">Fr</div><div class="cal-header-cell">Sa</div>`;
+
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const today=todayKey();
+
+  // completed dates set
+  const completedDates=new Set(
+    Object.keys(S.sessions)
+      .filter(k=>S.sessions[k].completed)
+      .map(k=>k.split("_")[0])
+  );
+
+  for(let i=0;i<firstDay;i++) grid.appendChild(Object.assign(document.createElement("div"),{className:"cal-cell muted"}));
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cell=document.createElement("div");
+    cell.className="cal-cell"+(dateStr===today?" today":"")+(completedDates.has(dateStr)?" has-workout":"");
+    cell.textContent=d;
+    grid.appendChild(cell);
+  }
+
+  // log list
+  const logList=$("log-list");
+  logList.innerHTML="";
+  const sessKeys=Object.keys(S.sessions)
+    .filter(k=>S.sessions[k].completed)
+    .sort().reverse().slice(0,20);
+
+  if(sessKeys.length===0){
+    logList.innerHTML=`<div style="color:var(--muted);font-size:13px;text-align:center;padding:12px">No completed sessions yet.</div>`;
+    return;
+  }
+  sessKeys.forEach(key=>{
+    const[date,dayId]=key.split("_");
+    const plan=PLAN.find(x=>x.id===dayId);
+    const item=document.createElement("div");
+    item.className="log-item";
+    item.innerHTML=`<div><div class="log-day">${plan?plan.short:dayId}</div><div class="log-date">${date}</div></div><span>✅</span>`;
+    logList.appendChild(item);
   });
 }
 
-goHome();
+// ════════════════════════════════════════════════
+// SHARE
+// ════════════════════════════════════════════════
+function openShare(){
+  const {streak}=calcStreak();
+  const sessKey=currentShareSession||todayKey()+"_"+(activeDay||"d1");
+  const plan=PLAN.find(x=>x.id===(activeDay||"d1"));
+  const sheet=document.createElement("div");
+  sheet.className="share-sheet";
+  sheet.innerHTML=`
+    <div class="sheet-body">
+      <h3>Share</h3>
+      <div class="share-option" onclick="shareText('I just crushed ${plan?plan.title:"a workout"} 💪 #WorkoutTracker')">
+        <span class="share-icon">📋</span>
+        <span class="share-label">Copy workout completion</span>
+      </div>
+      <div class="share-option" onclick="shareText('${streak} day workout streak and counting! 🔥 #WorkoutTracker')">
+        <span class="share-icon">🔥</span>
+        <span class="share-label">Share ${streak}-day streak</span>
+      </div>
+      <div class="share-option" onclick="document.body.removeChild(this.closest('.share-sheet'))">
+        <span class="share-icon">✕</span>
+        <span class="share-label">Cancel</span>
+      </div>
+    </div>
+  `;
+  sheet.addEventListener("click",e=>{ if(e.target===sheet) document.body.removeChild(sheet); });
+  document.body.appendChild(sheet);
+}
+
+async function shareText(text){
+  document.querySelectorAll(".share-sheet").forEach(el=>document.body.removeChild(el));
+  if(navigator.share){ try{ await navigator.share({text}); return; }catch(e){} }
+  try{ await navigator.clipboard.writeText(text); toast("Copied to clipboard!"); }
+  catch(e){ toast("Could not copy."); }
+}
+
+// ════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════
+renderHome();
 </script>
 </body>
 </html>
