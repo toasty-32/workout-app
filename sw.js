@@ -1,4 +1,4 @@
-const CACHE = "workout-v8";
+const CACHE = "workout-v9";
 const ASSETS = [
   "/workout-app/",
   "/workout-app/index.html",

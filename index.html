@@ -1036,16 +1036,31 @@ function debounce(key,fn,ms=1500){clearTimeout(timers[key]);timers[key]=setTimeo
 function userRef(){return currentUser?db.collection("users").doc(currentUser.uid):null;}
 function saveSession(dayId){
   const key=todayKey()+"_"+dayId;
-  debounce("s_"+key,()=>{const ref=userRef();if(ref){ref.collection("sessions").doc(key).set(S.sessions[key]).catch(console.error);showSaved();}},1500);
+  // Always save to localStorage immediately (works without Firebase)
+  saveToLocal();
+  debounce("s_"+key,()=>{const ref=userRef();if(ref){ref.collection("sessions").doc(key).set(S.sessions[key]).catch(console.error);}showSaved();},1500);
 }
 async function loadUserData(){
   const ref=userRef();if(!ref)return;
   try{
     const[sSnap,cSnap]=await Promise.all([ref.collection("sessions").get(),ref.collection("config").get()]);
+    // Merge: Firestore wins on conflict (cloud is source of truth)
     sSnap.forEach(d=>{S.sessions[d.id]=d.data();});
     cSnap.forEach(d=>{S.config[d.id]=d.data();});
+    // Push any local-only sessions up to Firestore
+    const localRaw=localStorage.getItem(LS_KEY);
+    if(localRaw){
+      const local=JSON.parse(localRaw);
+      const batch=db.batch();let writes=0;
+      Object.entries(local).forEach(([k,v])=>{
+        if(!S.sessions[k]){S.sessions[k]=v;batch.set(ref.collection("sessions").doc(k),v);writes++;}
+      });
+      if(writes>0){await batch.commit();toast(`Synced ${writes} local session${writes>1?"s":""} to cloud ✓`);}
+    }
+    saveToLocal(); // keep local copy up to date
     renderHome();
     if($("screen-calendar").classList.contains("active"))renderCalendar();
+    if($("screen-profile").classList.contains("active"))renderProfile();
   }catch(e){console.error(e);}
 }
 
@@ -1091,9 +1106,93 @@ async function doAuth(){
 }
 
 /* ════ PROFILE ════ */
+function dataPanel() {
+  const summary = getDataSummary();
+  const {streak, total} = calcStreak();
+  const fmtDateLong = s => s ? new Date(s).toLocaleDateString('en-SG',{day:'numeric',month:'short',year:'numeric'}) : '—';
+  return `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+      <div style="padding:16px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)">Your Data</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border)">
+        <div style="padding:16px;text-align:center;border-right:1px solid var(--border)">
+          <div style="font-size:28px;font-weight:800;color:var(--accent)">${summary.count}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Sessions</div>
+        </div>
+        <div style="padding:16px;text-align:center;border-right:1px solid var(--border)">
+          <div style="font-size:28px;font-weight:800;color:var(--accent)">${summary.totalSets}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Sets Logged</div>
+        </div>
+        <div style="padding:16px;text-align:center">
+          <div style="font-size:28px;font-weight:800;color:var(--success)">${streak}🔥</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">Streak</div>
+        </div>
+      </div>
+      ${summary.count > 0 ? `
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:15px;color:var(--muted)">
+        First session: <strong style="color:var(--text)">${fmtDateLong(summary.first)}</strong>
+      </div>` : ''}
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-size:15px;color:var(--muted)">
+        Storage: <strong style="color:var(--text)">📱 On this device</strong>
+        ${auth.currentUser ? `· <strong style="color:var(--success)">☁️ Cloud sync on</strong>` : `· <em>Log in to enable cloud sync</em>`}
+      </div>
+      <div style="display:flex;gap:0;border-bottom:1px solid var(--border)">
+        <button onclick="exportCSV()" style="flex:1;padding:16px;font-size:16px;font-weight:700;border-right:1px solid var(--border);text-align:center">
+          📊 Export CSV
+        </button>
+        <button onclick="exportJSON()" style="flex:1;padding:16px;font-size:16px;font-weight:700;text-align:center">
+          📄 Export JSON
+        </button>
+      </div>
+      <button onclick="importJSON()" style="width:100%;padding:16px;font-size:15px;color:var(--muted);text-align:center">⬆️ Import from JSON backup</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" style="display:none" onchange="handleImport(event)">`;
+}
+
+function importJSON() {
+  document.getElementById("import-file").click();
+}
+
+async function handleImport(evt) {
+  const file = evt.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    const imported = data.sessions || data; // support both {sessions:{}} and raw sessions
+    let count = 0;
+    Object.entries(imported).forEach(([k, v]) => {
+      if (!S.sessions[k]) { S.sessions[k] = v; count++; }
+    });
+    saveToLocal();
+    renderHome();
+    if ($("screen-calendar").classList.contains("active")) renderCalendar();
+    renderProfile();
+    toast(`Imported ${count} sessions ✓`);
+  } catch(e) {
+    toast("Import failed: invalid file");
+  }
+  evt.target.value = "";
+}
+
 function renderProfile(){
   const user=auth.currentUser;
-  if(!user){$("user-panel").style.display="none";$("auth-panel").style.display="";renderAuthPanel();return;}
+  if(!user){
+    $("user-panel").style.display="none";
+    $("auth-panel").style.display="";
+    // Show data panel below auth even when logged out
+    let extraEl = document.getElementById("profile-data-guest");
+    if (!extraEl) {
+      extraEl = document.createElement("div");
+      extraEl.id = "profile-data-guest";
+      $("auth-panel").insertAdjacentHTML("afterend", dataPanel());
+    }
+    renderAuthPanel();
+    return;
+  }
+  // Remove guest data panel if present
+  const guestPanel = document.getElementById("profile-data-guest");
+  if (guestPanel) guestPanel.remove();
+
   $("auth-panel").style.display="none";
   const panel=$("user-panel");panel.style.display="flex";
   const{streak,total}=calcStreak();
@@ -1103,12 +1202,9 @@ function renderProfile(){
       <div class="profile-avatar">${initials}</div>
       <div class="profile-name">${user.displayName||"User"}</div>
       <div class="profile-email">${user.email}</div>
-      <div class="streak-row" style="width:100%;margin-top:8px">
-        <div class="streak-box"><div class="streak-num">${total}</div><div class="streak-lbl">Sessions</div></div>
-        <div class="streak-box"><div class="streak-num">${streak}🔥</div><div class="streak-lbl">Streak</div></div>
-      </div>
     </div>
-    <button class="btn-secondary" onclick="auth.signOut();S={sessions:{},config:{}};renderHome();renderProfile();toast('Signed out.')">Sign Out</button>`;
+    ${dataPanel()}
+    <button class="btn-secondary" onclick="auth.signOut();S={sessions:{},config:{}};loadFromLocal();renderHome();renderProfile();toast('Signed out.')">Sign Out</button>`;
 }
 
 /* ════ STREAK ════ */
@@ -1160,9 +1256,101 @@ function renderCalendar(){
   });
 }
 
+/* ════ LOCAL STORAGE PERSISTENCE ════
+   Keeps data alive across app restarts even without Firebase
+════════════════════════════════════*/
+const LS_KEY = "wt_sessions_v1";
+
+function saveToLocal() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S.sessions)); } catch(e) {}
+}
+
+function loadFromLocal() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      // Merge: local data as base, Firestore data wins if user is signed in
+      S.sessions = { ...parsed, ...S.sessions };
+    }
+  } catch(e) {}
+}
+
+// Patch saveSession to also write to localStorage
+const _origSaveSession = saveSession;
+// Override inline — hook into the debounce pipeline instead
+(()=>{
+  const orig = window.saveSession || saveSession;
+})();
+
+/* ════ EXPORT ════ */
+function dlFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function exportJSON() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    sessions: S.sessions
+  };
+  dlFile(`workout-history-${todayKey()}.json`, JSON.stringify(data, null, 2), "application/json");
+  toast("JSON downloaded ✓");
+}
+
+function exportCSV() {
+  const rows = [["Date","Workout","Type","Superset","Exercise","Set #","Weight (kg)","Reps","Completed"]];
+  const entries = Object.entries(S.sessions).sort((a,b) => a[0].localeCompare(b[0]));
+  entries.forEach(([key, session]) => {
+    const [date, dayId] = key.split("_");
+    const plan = PLAN.find(p => p.id === dayId);
+    if (!plan) return;
+    let hasSetData = false;
+    plan.ss.forEach((ss, ssIdx) => {
+      ss.ex.forEach((ex, exIdx) => {
+        const sessKey = `ss${ssIdx}_ex${exIdx}`;
+        const sets = session.sets?.[sessKey] || [];
+        if (sets.length) {
+          hasSetData = true;
+          sets.forEach((set, setIdx) => {
+            if (set && (set.kg || set.reps)) {
+              rows.push([date, plan.short, plan.type, ss.lbl, ex.n, setIdx+1, set.kg||"", set.reps||"", session.completed?"Yes":"No"]);
+            }
+          });
+        }
+      });
+    });
+    // Session with no set data (e.g. marked complete without logging)
+    if (!hasSetData) {
+      rows.push([date, plan.short, plan.type, "—", "—", "—", "—", "—", session.completed?"Yes":"No"]);
+    }
+  });
+  const csv = rows.map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+  dlFile(`workout-history-${todayKey()}.csv`, csv, "text/csv");
+  toast("CSV downloaded ✓");
+}
+
+function getDataSummary() {
+  const keys = Object.keys(S.sessions);
+  const completed = keys.filter(k => S.sessions[k].completed);
+  if (!completed.length) return { count: 0, first: null, last: null, totalSets: 0 };
+  const dates = completed.map(k => k.split("_")[0]).sort();
+  let totalSets = 0;
+  completed.forEach(k => {
+    const sess = S.sessions[k];
+    Object.values(sess.sets || {}).forEach(sets => { totalSets += (sets||[]).filter(s=>s?.kg||s?.reps).length; });
+  });
+  return { count: completed.length, first: dates[0], last: dates[dates.length-1], totalSets };
+}
+
 /* ════ SERVICE WORKER ════ */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/workout-app/sw.js');
 
+// Boot: load local data first, then Firestore will overlay it
+loadFromLocal();
 renderHome();
 </script>
 </body>
