@@ -28,7 +28,7 @@
   --r:        14px;
   --hh:       58px;
   --nh:       68px;
-  --base:     19px;
+  --base:     22px;
 }
 [data-theme="light"] {
   --bg:      #F0F4F8;
@@ -87,16 +87,16 @@ input[type=number]::-webkit-inner-spin-button{opacity:1;height:32px}
 .hero-start:active{opacity:.8}
 .hero-start.lower{background:var(--lower)}
 
-.section-label{font-size:13px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:18px 16px 10px}
-.day-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 16px}
+.section-label{font-size:17px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:18px 16px 10px}
+.day-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:0 16px}
 .day-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;cursor:pointer;transition:transform .1s,border-color .15s;position:relative}
 .day-card:active{transform:scale(.97)}
 .day-card.upper{border-left:4px solid var(--upper)}
 .day-card.lower{border-left:4px solid var(--lower)}
 .day-card.done{border-color:var(--success);background:color-mix(in srgb,var(--success) 8%,var(--surface))}
-.day-label{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.day-name{font-size:21px;font-weight:800;margin-bottom:3px}
-.day-sub{font-size:13px;color:var(--muted)}
+.day-label{font-size:15px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.day-name{font-size:28px;font-weight:800;margin-bottom:3px}
+.day-sub{font-size:17px;color:var(--muted)}
 .done-check{position:absolute;top:14px;right:14px;font-size:20px}
 .ss-dots{display:flex;gap:4px;margin-top:12px}
 .ss-dot{height:5px;border-radius:2px;flex:1;background:var(--border)}
@@ -129,8 +129,13 @@ input[type=number]::-webkit-inner-spin-button{opacity:1;height:32px}
 .ex-pill.lower{background:color-mix(in srgb,var(--lower) 15%,transparent);color:var(--lower)}
 .ex-pill.core{background:color-mix(in srgb,var(--core) 15%,transparent);color:var(--core)}
 .ex-pill.power{background:color-mix(in srgb,var(--power) 15%,transparent);color:var(--power)}
-.ex-ov-name{font-size:17px;font-weight:600;flex:1}
+.ex-ov-name{font-size:20px;font-weight:600;flex:1}
 .ex-info-btn{font-size:22px;padding:4px;opacity:.7;flex-shrink:0}
+/* ═══ INLINE EXERCISE THUMBNAILS ═══ */
+.ex-thumb{width:72px;height:72px;border-radius:10px;overflow:hidden;position:relative;flex-shrink:0;background:var(--card)}
+.ex-thumb-guided{width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;position:relative;background:var(--card);margin-bottom:4px}
+.ex-th-a,.ex-th-b{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .4s}
+.ex-thumb-placeholder{width:72px;height:72px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:28px;flex-shrink:0}
 
 /* ═══ EXERCISE INFO SHEET ═══ */
 .info-sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;display:flex;align-items:flex-end}
@@ -170,7 +175,7 @@ input[type=number]::-webkit-inner-spin-button{opacity:1;height:32px}
 
 .ex-guided-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
 .ex-guided-hdr{display:flex;align-items:center;gap:12px;padding:16px;border-bottom:1px solid var(--border)}
-.ex-guided-name{font-size:22px;font-weight:800;flex:1;line-height:1.2}
+.ex-guided-name{font-size:26px;font-weight:800;flex:1;line-height:1.2}
 .ex-info-btn-guided{font-size:24px;padding:4px;flex-shrink:0}
 .ex-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:18px}
 .ex-input-box{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 10px}
@@ -688,6 +693,15 @@ const MONTHS_SH=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NO
 function updateCalIcon(){const n=new Date();$("cal-icon-mo").textContent=MONTHS_SH[n.getMonth()];$("cal-icon-d").textContent=n.getDate();}
 updateCalIcon();
 
+/* ════ GLOBAL THUMBNAIL ANIMATION ════ */
+// Toggles all inline .ex-th-a / .ex-th-b pairs every 1.4 s (GIF-like effect)
+let _thumbFrame=0;
+setInterval(()=>{
+  _thumbFrame=1-_thumbFrame;
+  document.querySelectorAll(".ex-th-a").forEach(a=>{a.style.opacity=_thumbFrame?"0":"1";});
+  document.querySelectorAll(".ex-th-b").forEach(b=>{b.style.opacity=_thumbFrame?"1":"0";});
+},1400);
+
 /* ════ NAV ════ */
 function navTo(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
@@ -759,9 +773,19 @@ function openOverview(dayId){
     let html=`<div class="ss-ov-hdr"><span class="ss-ov-label">${ss.lbl}</span><span class="ss-ov-reps">${ss.reps}</span></div>`;
     if(ss.note)html+=`<div class="ss-ov-note">💡 ${ss.note}</div>`;
     ss.ex.forEach(ex=>{
+      const info=EXERCISE_INFO[ex.n]||{db:null};
+      const thumb=info.db
+        ?`<div class="ex-thumb">
+            <img class="ex-th-a" src="${IMG_BASE}${info.db}/0.jpg" onerror="this.parentElement.style.display='none'" style="opacity:1">
+            <img class="ex-th-b" src="${IMG_BASE}${info.db}/1.jpg" onerror="this.style.display='none'" style="opacity:0">
+          </div>`
+        :`<div class="ex-thumb-placeholder">🏋️</div>`;
       html+=`<div class="ex-ov-row">
-        <span class="ex-pill ${ex.t}">${ex.t}</span>
-        <span class="ex-ov-name">${ex.n}</span>
+        ${thumb}
+        <div style="flex:1;min-width:0">
+          <div class="ex-pill ${ex.t}" style="display:inline-block;margin-bottom:4px">${ex.t}</div>
+          <div class="ex-ov-name">${ex.n}</div>
+        </div>
         <button class="ex-info-btn" onclick="showExInfo('${ex.n.replace(/'/g,"\\'")}',event)">ℹ️</button>
       </div>`;
     });
@@ -929,12 +953,20 @@ function buildExBlock(g,ex,exIdx){
   const sess=getSession(g.dayId);
   if(!sess.sets[sessKey])sess.sets[sessKey]=[];
   const auto=getLastKnownValues(g.dayId,g.ssIdx,exIdx,g.setNum);
+  const exInfo=EXERCISE_INFO[ex.n]||{db:null};
+  const guidedThumb=exInfo.db
+    ?`<div class="ex-thumb-guided">
+        <img class="ex-th-a" src="${IMG_BASE}${exInfo.db}/0.jpg" onerror="this.parentElement.style.display='none'" style="opacity:1">
+        <img class="ex-th-b" src="${IMG_BASE}${exInfo.db}/1.jpg" onerror="this.style.display='none'" style="opacity:0">
+      </div>`
+    :``;
   wrap.innerHTML=`
     <div class="ex-guided-hdr">
       <span class="ex-pill ${ex.t}">${ex.t}</span>
       <span class="ex-guided-name">${ex.n}</span>
       <button class="ex-info-btn-guided" onclick="showExInfo('${ex.n.replace(/'/g,"\\'")}',event)">ℹ️</button>
     </div>
+    ${guidedThumb}
     <div class="ex-inputs">
       <div class="ex-input-box">
         <label>Weight</label>
